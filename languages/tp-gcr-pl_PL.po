@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TP Google Customer Reviews 1.5.0\n"
-"POT-Creation-Date: 2026-12-23 10:21+0000\n"
-"PO-Revision-Date: 2026-12-23 10:21+0000\n"
+"Project-Id-Version: TP Google Customer Reviews 1.6.0\n"
+"POT-Creation-Date: 2026-12-23 21:30+0000\n"
+"PO-Revision-Date: 2026-12-23 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: pl_PL\n"
@@ -11,78 +11,223 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1?0:n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20)?1:2);\n"
 
-#: tp-google-customer-reviews.php:52 tp-google-customer-reviews.php:53
+#: includes/admin.php:6 includes/admin.php:7
 msgid "TP Google Customer Reviews"
 msgstr "TP Google Customer Reviews"
 
-#: tp-google-customer-reviews.php:102
-msgid "Google Customer Reviews Settings"
-msgstr "Ustawienia Google Customer Reviews"
-
-#: tp-google-customer-reviews.php:109
+#: includes/admin.php:25
 msgid "Enable Google Customer Reviews"
 msgstr "Włącz Google Customer Reviews"
 
-#: tp-google-customer-reviews.php:117
+#: includes/admin.php:26
+msgid "Turn this off to stop both the survey and the badge from loading."
+msgstr "Wyłączenie tej opcji zatrzymuje ładowanie formularza i odznaki."
+
+#: includes/admin.php:31
 msgid "Google Merchant ID"
 msgstr "Identyfikator sprzedawcy Google"
 
-#: tp-google-customer-reviews.php:125
+#: includes/admin.php:32
+msgid "Enter the numeric account ID from Merchant Center. Activate Google Customer Reviews for this account first."
+msgstr "Wpisz numer konta z Merchant Center. Najpierw włącz na tym koncie program Opinie konsumenckie Google."
+
+#: includes/admin.php:37
 msgid "Language"
 msgstr "Język"
 
-#: tp-google-customer-reviews.php:133
+#: includes/admin.php:38
+msgid "Use a Google survey language code such as pl or en. Leave blank for automatic language selection."
+msgstr "Podaj kod języka ankiety Google, np. pl lub en. Pozostaw puste pole, aby Google automatycznie dobrał język."
+
+#: includes/admin.php:43
 msgid "Estimated delivery time (days)"
 msgstr "Przewidywany czas dostawy (dni)"
 
-#: tp-google-customer-reviews.php:141
-msgid "Rating Badge Settings"
-msgstr "Ustawienia odznaki z oceną"
+#: includes/admin.php:44
+msgid "Count calendar days from purchase through delivery, including preparation and weekends. Google uses this date to schedule the survey."
+msgstr "Podaj liczbę dni kalendarzowych od zakupu do dostarczenia przesyłki, uwzględniając przygotowanie zamówienia i weekendy. Google używa tej daty do zaplanowania ankiety."
 
-#: tp-google-customer-reviews.php:148
-msgid "Enable Rating Badge"
-msgstr "Włącz odznakę z oceną"
-
-#: tp-google-customer-reviews.php:156
-msgid "Only Show Badge in Shop"
-msgstr "Pokazuj odznakę tylko w sklepie"
-
-#: tp-google-customer-reviews.php:164
-msgid "Rating Badge Position"
-msgstr "Położenie odznaki z oceną"
-
-#: tp-google-customer-reviews.php:172
-msgid "Survey Opt-in Popup Settings"
-msgstr "Ustawienia okna zgody na ankietę"
-
-#: tp-google-customer-reviews.php:179
+#: includes/admin.php:50
 msgid "Orders awaiting payment"
 msgstr "Zamówienia oczekujące na płatność"
 
-#: tp-google-customer-reviews.php:187
+#: includes/admin.php:51
+msgid "Also send details of pending and on-hold orders to Google to show the opt-in. Leave off to include only processing and completed orders."
+msgstr "Przekazuj Google również dane zamówień oczekujących na płatność i wstrzymanych, aby wyświetlić formularz zgody. Pozostaw opcję wyłączoną, aby uwzględniać tylko zamówienia w realizacji i zrealizowane."
+
+#: includes/admin.php:56
 msgid "Popup Position"
 msgstr "Położenie okna"
 
-#: tp-google-customer-reviews.php:229
-msgid "None"
-msgstr "Brak"
+#: includes/admin.php:57
+msgid "Choose where the survey prompt appears on the order confirmation page. Keep it clear of chat and cookie banners."
+msgstr "Wybierz położenie formularza zgody na stronie potwierdzenia zamówienia. Sprawdź, czy okno czatu i baner cookies go nie zasłaniają."
 
-#: tp-google-customer-reviews.php:230 tp-google-customer-reviews.php:251
-msgid "Bottom Left"
-msgstr "Lewy dolny róg"
-
-#: tp-google-customer-reviews.php:231 tp-google-customer-reviews.php:252
-msgid "Bottom Right"
-msgstr "Prawy dolny róg"
-
-#: tp-google-customer-reviews.php:243
-msgid "Also send order details to Google to show the survey opt-in for pending and on-hold orders."
-msgstr "Przekazuj Google dane zamówień oczekujących na płatność i wstrzymanych, aby wyświetlić okno zgody na ankietę również dla tych zamówień."
-
-#: tp-google-customer-reviews.php:250
+#: includes/admin.php:59
 msgid "Center"
 msgstr "Na środku"
 
-#: tp-google-customer-reviews.php:265
+#: includes/admin.php:60 includes/admin.php:84
+msgid "Bottom Left"
+msgstr "Lewy dolny róg"
+
+#: includes/admin.php:61 includes/admin.php:85
+msgid "Bottom Right"
+msgstr "Prawy dolny róg"
+
+#: includes/admin.php:67
+msgid "Enable Rating Badge"
+msgstr "Włącz odznakę z oceną"
+
+#: includes/admin.php:68
+msgid "Load the Google store widget to display your rating. Choose a corner below to make it visible."
+msgstr "Włącz widżet Google z oceną sklepu. Aby go wyświetlić, wybierz poniżej róg ekranu."
+
+#: includes/admin.php:74
+msgid "Only Show Badge in Shop"
+msgstr "Pokazuj odznakę tylko w sklepie"
+
+#: includes/admin.php:75
+msgid "Limit the badge to the catalog, product pages and product archives. This excludes the cart and checkout."
+msgstr "Wyświetlaj odznakę tylko w katalogu, na stronach produktów i w archiwach produktów. Odznaka nie pojawi się w koszyku ani podczas składania zamówienia."
+
+#: includes/admin.php:80
+msgid "Rating Badge Position"
+msgstr "Położenie odznaki z oceną"
+
+#: includes/admin.php:81
+msgid "Select a bottom corner. None hides the badge even when it is enabled."
+msgstr "Wybierz jeden z dolnych rogów ekranu. Pozycja „Brak” ukrywa odznakę nawet po jej włączeniu."
+
+#: includes/admin.php:83
+msgid "None"
+msgstr "Brak"
+
+#: includes/admin.php:110
+#, php-format
+msgid "Invalid value for “%s”. The previous value was kept."
+msgstr "Nieprawidłowa wartość pola „%s”. Zachowano poprzednią wartość."
+
+#: includes/admin.php:118
+msgid "Google Customer Reviews Settings"
+msgstr "Ustawienia Google Customer Reviews"
+
+#: includes/admin.php:119
+msgid "Survey Opt-in Popup Settings"
+msgstr "Ustawienia okna zgody na ankietę"
+
+#: includes/admin.php:120
+msgid "Rating Badge Settings"
+msgstr "Ustawienia odznaki z oceną"
+
+#: includes/admin.php:167
 msgid "TP Google Customer Reviews for WooCommerce"
 msgstr "TP Google Customer Reviews dla WooCommerce"
+
+#: includes/diagnostics.php:8
+msgid "WooCommerce is active."
+msgstr "WooCommerce jest aktywny."
+
+#: includes/diagnostics.php:9
+msgid "Activate WooCommerce to display either widget."
+msgstr "Włącz WooCommerce, aby wyświetlać formularz i odznakę."
+
+#: includes/diagnostics.php:11
+msgid "The site address uses HTTPS."
+msgstr "Witryna korzysta z adresu HTTPS."
+
+#: includes/diagnostics.php:12
+msgid "Configure HTTPS for the storefront and the entire checkout."
+msgstr "Skonfiguruj HTTPS w całym sklepie, również podczas składania zamówienia."
+
+#: includes/diagnostics.php:14
+msgid "The integration is switched on."
+msgstr "Integracja jest włączona."
+
+#: includes/diagnostics.php:15
+msgid "The integration is off. Neither widget will load."
+msgstr "Integracja jest wyłączona. Formularz i odznaka nie będą się ładować."
+
+#: includes/diagnostics.php:17
+msgid "The Merchant ID has a valid numeric format."
+msgstr "Identyfikator sprzedawcy ma poprawny format liczbowy."
+
+#: includes/diagnostics.php:18
+msgid "Enter a positive numeric Merchant ID to load the widgets."
+msgstr "Wpisz dodatni numer konta Merchant Center, aby uruchomić widżety."
+
+#: includes/diagnostics.php:20
+msgid "Check the language code. Use a hyphen for regional variants, for example en-US."
+msgstr "Sprawdź kod języka. Oddziel oznaczenie regionu łącznikiem, np. en-US."
+
+#: includes/diagnostics.php:23
+msgid "Enter a valid delivery time of at least one day."
+msgstr "Podaj prawidłowy czas dostawy wynoszący co najmniej jeden dzień."
+
+#: includes/diagnostics.php:26
+msgid "The rating badge is switched off."
+msgstr "Odznaka z oceną jest wyłączona."
+
+#: includes/diagnostics.php:28
+msgid "The badge is enabled but hidden. Select a corner to display it."
+msgstr "Odznaka jest włączona, ale ukryta. Wybierz róg ekranu, aby ją wyświetlić."
+
+#: includes/diagnostics.php:31
+msgid "Badge scope is limited to shop pages."
+msgstr "Widoczność odznaki ograniczono do stron sklepu."
+
+#: includes/diagnostics.php:32
+msgid "Badge scope includes the entire site."
+msgstr "Odznaka jest skonfigurowana dla całej witryny."
+
+#: includes/diagnostics.php:35
+msgid "A loading filter is registered. Test consent as a customer."
+msgstr "Zarejestrowano filtr ładowania. Sprawdź działanie zgód jako klient."
+
+#: includes/diagnostics.php:36
+msgid "No tp_gcr_should_load filter is registered. Check your consent setup before going live."
+msgstr "Nie zarejestrowano filtra tp_gcr_should_load. Przed uruchomieniem integracji sprawdź obsługę zgód."
+
+#: includes/diagnostics.php:42
+msgid "OK"
+msgstr "OK"
+
+#: includes/diagnostics.php:43
+msgid "Check"
+msgstr "Sprawdź"
+
+#: includes/diagnostics.php:44
+msgid "Info"
+msgstr "Info"
+
+#: includes/diagnostics.php:52
+msgid "HPOS enabled"
+msgstr "HPOS włączony"
+
+#: includes/diagnostics.php:53
+msgid "Legacy order storage"
+msgstr "Tradycyjny zapis zamówień"
+
+#: includes/diagnostics.php:57
+msgid "Diagnostics"
+msgstr "Diagnostyka"
+
+#: includes/diagnostics.php:58
+msgid "Local checks use saved settings. Save changes to refresh the results."
+msgstr "Panel sprawdza lokalnie zapisane ustawienia. Zapisz zmiany, aby odświeżyć wyniki."
+
+#: includes/diagnostics.php:68
+msgid "Verify in Merchant Center"
+msgstr "Sprawdź w Merchant Center"
+
+#: includes/diagnostics.php:69
+msgid "These checks cannot confirm enrollment or delivery of surveys. Check your account and place a test order. Keep the Additional Information block on block-based confirmation pages."
+msgstr "Panel nie potwierdza uczestnictwa w programie ani wysyłki ankiet. Sprawdź konto i złóż zamówienie testowe. Na blokowej stronie potwierdzenia pozostaw blok dodatkowych informacji."
+
+#: includes/diagnostics.php:70
+msgid "Survey instructions"
+msgstr "Instrukcja formularza"
+
+#: includes/diagnostics.php:71
+msgid "Badge instructions"
+msgstr "Instrukcja odznaki"

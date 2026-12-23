@@ -4,6 +4,13 @@
 
 ## English
 
+### 1.6.0
+
+- Added local diagnostics and accessible help for all nine settings. Administrators can check configuration without sending an order to Google.
+- Migrated the badge to Google Store Widget. Existing corner settings are preserved. Badge-only pages no longer load the survey library.
+- Validated Merchant IDs, survey data and GTIN check digits. A missing or invalid GTIN no longer adds an invalid product to the survey.
+- Added tests for PHP 8.5 and 8.6 with WordPress 7.2 and WooCommerce 11.4.1, and automated installation ZIP and SHA-256 generation.
+
 ### [1.5.0][release] — 2026-12-23
 
 **Upgrading from 1.4.0** — If you installed the plugin from a GitHub ZIP, keep the existing plugin folder name when replacing its contents. GitHub includes the version number in the archive folder name, which can leave a second copy installed.
@@ -31,6 +38,13 @@ These entries follow the plugin version recorded in each linked revision. GitHub
 - **[1.2.2][v122]** — Added the checkout survey with configurable Merchant ID, language and delivery time. The plugin skips missing products when reading GTINs.
 
 ## Polski
+
+### 1.6.0
+
+- Dodano lokalną diagnostykę i objaśnienia wszystkich dziewięciu pól ustawień. Administrator może sprawdzić konfigurację bez wysyłania zamówienia do Google.
+- Odznaka korzysta z widżetu Google Store Widget i zachowuje wybrany róg ekranu. Strony z samą odznaką nie ładują biblioteki ankiet.
+- Dodano sprawdzanie identyfikatora sprzedawcy, danych formularza i cyfr kontrolnych GTIN. Błędne identyfikatory produktów są pomijane bez blokowania formularza.
+- Dodano testy dla PHP 8.5 i 8.6 na WordPressie 7.2 i WooCommerce 11.4.1 oraz automatyczne tworzenie instalacyjnego ZIP-a i sumy SHA-256.
 
 ### [1.5.0][release] — 2026-12-23
 

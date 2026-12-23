@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TP Google Customer Reviews 1.5.0\n"
-"POT-Creation-Date: 2026-12-23 10:21+0000\n"
-"PO-Revision-Date: 2026-12-23 10:21+0000\n"
+"Project-Id-Version: TP Google Customer Reviews 1.6.0\n"
+"POT-Creation-Date: 2026-12-23 21:30+0000\n"
+"PO-Revision-Date: 2026-12-23 21:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: en_US\n"
@@ -11,78 +11,223 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: tp-google-customer-reviews.php:52 tp-google-customer-reviews.php:53
+#: includes/admin.php:6 includes/admin.php:7
 msgid "TP Google Customer Reviews"
 msgstr "TP Google Customer Reviews"
 
-#: tp-google-customer-reviews.php:102
-msgid "Google Customer Reviews Settings"
-msgstr "Google Customer Reviews Settings"
-
-#: tp-google-customer-reviews.php:109
+#: includes/admin.php:25
 msgid "Enable Google Customer Reviews"
 msgstr "Enable Google Customer Reviews"
 
-#: tp-google-customer-reviews.php:117
+#: includes/admin.php:26
+msgid "Turn this off to stop both the survey and the badge from loading."
+msgstr "Turn this off to stop both the survey and the badge from loading."
+
+#: includes/admin.php:31
 msgid "Google Merchant ID"
 msgstr "Google Merchant ID"
 
-#: tp-google-customer-reviews.php:125
+#: includes/admin.php:32
+msgid "Enter the numeric account ID from Merchant Center. Activate Google Customer Reviews for this account first."
+msgstr "Enter the numeric account ID from Merchant Center. Activate Google Customer Reviews for this account first."
+
+#: includes/admin.php:37
 msgid "Language"
 msgstr "Language"
 
-#: tp-google-customer-reviews.php:133
+#: includes/admin.php:38
+msgid "Use a Google survey language code such as pl or en. Leave blank for automatic language selection."
+msgstr "Use a Google survey language code such as pl or en. Leave blank for automatic language selection."
+
+#: includes/admin.php:43
 msgid "Estimated delivery time (days)"
 msgstr "Estimated delivery time (days)"
 
-#: tp-google-customer-reviews.php:141
-msgid "Rating Badge Settings"
-msgstr "Rating Badge Settings"
+#: includes/admin.php:44
+msgid "Count calendar days from purchase through delivery, including preparation and weekends. Google uses this date to schedule the survey."
+msgstr "Count calendar days from purchase through delivery, including preparation and weekends. Google uses this date to schedule the survey."
 
-#: tp-google-customer-reviews.php:148
-msgid "Enable Rating Badge"
-msgstr "Enable Rating Badge"
-
-#: tp-google-customer-reviews.php:156
-msgid "Only Show Badge in Shop"
-msgstr "Only Show Badge in Shop"
-
-#: tp-google-customer-reviews.php:164
-msgid "Rating Badge Position"
-msgstr "Rating Badge Position"
-
-#: tp-google-customer-reviews.php:172
-msgid "Survey Opt-in Popup Settings"
-msgstr "Survey Opt-in Popup Settings"
-
-#: tp-google-customer-reviews.php:179
+#: includes/admin.php:50
 msgid "Orders awaiting payment"
 msgstr "Orders awaiting payment"
 
-#: tp-google-customer-reviews.php:187
+#: includes/admin.php:51
+msgid "Also send details of pending and on-hold orders to Google to show the opt-in. Leave off to include only processing and completed orders."
+msgstr "Also send details of pending and on-hold orders to Google to show the opt-in. Leave off to include only processing and completed orders."
+
+#: includes/admin.php:56
 msgid "Popup Position"
 msgstr "Popup Position"
 
-#: tp-google-customer-reviews.php:229
-msgid "None"
-msgstr "None"
+#: includes/admin.php:57
+msgid "Choose where the survey prompt appears on the order confirmation page. Keep it clear of chat and cookie banners."
+msgstr "Choose where the survey prompt appears on the order confirmation page. Keep it clear of chat and cookie banners."
 
-#: tp-google-customer-reviews.php:230 tp-google-customer-reviews.php:251
-msgid "Bottom Left"
-msgstr "Bottom Left"
-
-#: tp-google-customer-reviews.php:231 tp-google-customer-reviews.php:252
-msgid "Bottom Right"
-msgstr "Bottom Right"
-
-#: tp-google-customer-reviews.php:243
-msgid "Also send order details to Google to show the survey opt-in for pending and on-hold orders."
-msgstr "Also send order details to Google to show the survey opt-in for pending and on-hold orders."
-
-#: tp-google-customer-reviews.php:250
+#: includes/admin.php:59
 msgid "Center"
 msgstr "Center"
 
-#: tp-google-customer-reviews.php:265
+#: includes/admin.php:60 includes/admin.php:84
+msgid "Bottom Left"
+msgstr "Bottom Left"
+
+#: includes/admin.php:61 includes/admin.php:85
+msgid "Bottom Right"
+msgstr "Bottom Right"
+
+#: includes/admin.php:67
+msgid "Enable Rating Badge"
+msgstr "Enable Rating Badge"
+
+#: includes/admin.php:68
+msgid "Load the Google store widget to display your rating. Choose a corner below to make it visible."
+msgstr "Load the Google store widget to display your rating. Choose a corner below to make it visible."
+
+#: includes/admin.php:74
+msgid "Only Show Badge in Shop"
+msgstr "Only Show Badge in Shop"
+
+#: includes/admin.php:75
+msgid "Limit the badge to the catalog, product pages and product archives. This excludes the cart and checkout."
+msgstr "Limit the badge to the catalog, product pages and product archives. This excludes the cart and checkout."
+
+#: includes/admin.php:80
+msgid "Rating Badge Position"
+msgstr "Rating Badge Position"
+
+#: includes/admin.php:81
+msgid "Select a bottom corner. None hides the badge even when it is enabled."
+msgstr "Select a bottom corner. None hides the badge even when it is enabled."
+
+#: includes/admin.php:83
+msgid "None"
+msgstr "None"
+
+#: includes/admin.php:110
+#, php-format
+msgid "Invalid value for “%s”. The previous value was kept."
+msgstr "Invalid value for “%s”. The previous value was kept."
+
+#: includes/admin.php:118
+msgid "Google Customer Reviews Settings"
+msgstr "Google Customer Reviews Settings"
+
+#: includes/admin.php:119
+msgid "Survey Opt-in Popup Settings"
+msgstr "Survey Opt-in Popup Settings"
+
+#: includes/admin.php:120
+msgid "Rating Badge Settings"
+msgstr "Rating Badge Settings"
+
+#: includes/admin.php:167
 msgid "TP Google Customer Reviews for WooCommerce"
 msgstr "TP Google Customer Reviews for WooCommerce"
+
+#: includes/diagnostics.php:8
+msgid "WooCommerce is active."
+msgstr "WooCommerce is active."
+
+#: includes/diagnostics.php:9
+msgid "Activate WooCommerce to display either widget."
+msgstr "Activate WooCommerce to display either widget."
+
+#: includes/diagnostics.php:11
+msgid "The site address uses HTTPS."
+msgstr "The site address uses HTTPS."
+
+#: includes/diagnostics.php:12
+msgid "Configure HTTPS for the storefront and the entire checkout."
+msgstr "Configure HTTPS for the storefront and the entire checkout."
+
+#: includes/diagnostics.php:14
+msgid "The integration is switched on."
+msgstr "The integration is switched on."
+
+#: includes/diagnostics.php:15
+msgid "The integration is off. Neither widget will load."
+msgstr "The integration is off. Neither widget will load."
+
+#: includes/diagnostics.php:17
+msgid "The Merchant ID has a valid numeric format."
+msgstr "The Merchant ID has a valid numeric format."
+
+#: includes/diagnostics.php:18
+msgid "Enter a positive numeric Merchant ID to load the widgets."
+msgstr "Enter a positive numeric Merchant ID to load the widgets."
+
+#: includes/diagnostics.php:20
+msgid "Check the language code. Use a hyphen for regional variants, for example en-US."
+msgstr "Check the language code. Use a hyphen for regional variants, for example en-US."
+
+#: includes/diagnostics.php:23
+msgid "Enter a valid delivery time of at least one day."
+msgstr "Enter a valid delivery time of at least one day."
+
+#: includes/diagnostics.php:26
+msgid "The rating badge is switched off."
+msgstr "The rating badge is switched off."
+
+#: includes/diagnostics.php:28
+msgid "The badge is enabled but hidden. Select a corner to display it."
+msgstr "The badge is enabled but hidden. Select a corner to display it."
+
+#: includes/diagnostics.php:31
+msgid "Badge scope is limited to shop pages."
+msgstr "Badge scope is limited to shop pages."
+
+#: includes/diagnostics.php:32
+msgid "Badge scope includes the entire site."
+msgstr "Badge scope includes the entire site."
+
+#: includes/diagnostics.php:35
+msgid "A loading filter is registered. Test consent as a customer."
+msgstr "A loading filter is registered. Test consent as a customer."
+
+#: includes/diagnostics.php:36
+msgid "No tp_gcr_should_load filter is registered. Check your consent setup before going live."
+msgstr "No tp_gcr_should_load filter is registered. Check your consent setup before going live."
+
+#: includes/diagnostics.php:42
+msgid "OK"
+msgstr "OK"
+
+#: includes/diagnostics.php:43
+msgid "Check"
+msgstr "Check"
+
+#: includes/diagnostics.php:44
+msgid "Info"
+msgstr "Info"
+
+#: includes/diagnostics.php:52
+msgid "HPOS enabled"
+msgstr "HPOS enabled"
+
+#: includes/diagnostics.php:53
+msgid "Legacy order storage"
+msgstr "Legacy order storage"
+
+#: includes/diagnostics.php:57
+msgid "Diagnostics"
+msgstr "Diagnostics"
+
+#: includes/diagnostics.php:58
+msgid "Local checks use saved settings. Save changes to refresh the results."
+msgstr "Local checks use saved settings. Save changes to refresh the results."
+
+#: includes/diagnostics.php:68
+msgid "Verify in Merchant Center"
+msgstr "Verify in Merchant Center"
+
+#: includes/diagnostics.php:69
+msgid "These checks cannot confirm enrollment or delivery of surveys. Check your account and place a test order. Keep the Additional Information block on block-based confirmation pages."
+msgstr "These checks cannot confirm enrollment or delivery of surveys. Check your account and place a test order. Keep the Additional Information block on block-based confirmation pages."
+
+#: includes/diagnostics.php:70
+msgid "Survey instructions"
+msgstr "Survey instructions"
+
+#: includes/diagnostics.php:71
+msgid "Badge instructions"
+msgstr "Badge instructions"

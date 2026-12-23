@@ -1,7 +1,20 @@
-# Regression tests
+# Tests and packaging
 
-Run `node --test tests/widgets.test.js` with Node.js 18+ to check widget rendering against a simulated Google API. No network connection is needed.
+Run `bash scripts/check.sh --tag v1.6.0` from the repository root with PHP 8.5 or 8.6, Node.js 24, Python 3, GNU gettext, curl, unzip and sha256sum. PHP needs the standard WordPress extensions plus SQLite and PDO SQLite. The optional tag must match the plugin version.
 
-Run `php tests/integration.php /path/to/wp-load.php` on a disposable WordPress site with WooCommerce, this plugin, guest checkout and the order confirmation blocks enabled. Set `WP_ENVIRONMENT_TYPE` to `local` and disable outbound integrations. The test creates a product, a variation and an order, suppresses WordPress email, then deletes the fixtures. Order hooks can trigger other plugins. Repeat with HPOS enabled and disabled.
+The script checks PHP syntax, runs JavaScript tests against simulated Google APIs, verifies the translation binaries, then builds an installable ZIP. It downloads pinned, checksum-verified copies of WordPress 7.2, WooCommerce 11.4.1 and the WordPress SQLite integration. The isolated site in the temporary directory uses synthetic orders, disables outbound WordPress HTTP requests and suppresses email. The test suite checks the packaged plugin with HPOS and legacy storage. It includes checks for permissions, Polish diagnostics, form descriptions, invalid settings, badge configuration and checkout rendering.
 
-Append `--disabled` to the PHP command to verify that switching off the integration also disables an enabled badge. This check creates no fixtures.
+To run only JavaScript tests use `node --test tests/widgets.test.js`. For packaging alone use `python3 scripts/package.py`. The output under `dist/` contains a ZIP with a stable `tp-google-customer-reviews/` directory and a SHA-256 file. Only plugin runtime files, translations, the README and the changelog are included.
+
+## Release automation
+
+The GitHub Actions workflow runs tests for pull requests, pushes to `main` or `release/**`, manual runs and version tags. Branch builds upload an artifact without publishing a release. To release, update the plugin header, version constant, translation files and changelog, then push a matching tag such as `v1.6.0` on the approved commit. Only a tag push can run the publishing job. Both PHP versions must pass. The job downloads the tested artifact, verifies its checksum and attaches the ZIP and checksum to a GitHub Release.
+
+## Google integration checks
+
+Compare the checkout payload with [Google Customer Reviews](https://support.google.com/merchants/answer/14629205) and the [store widget](https://support.google.com/merchants/answer/14632921) before publishing. The corresponding Google for WooCommerce 3.14.0 implementations are [ReviewsOptIn.php](https://github.com/woocommerce/google-listings-and-ads/blob/3.14.0/src/Google/ReviewsOptIn.php) and [BadgeWidget.php](https://github.com/woocommerce/google-listings-and-ads/blob/3.14.0/src/Google/BadgeWidget.php).
+
+1. Confirm that the account is enrolled and the checkout uses HTTPS on the verified domain. Check that the page uses the HTML5 doctype and is excluded from shared caching.
+2. On the confirmation page verify a numeric `merchant_id`, a unique `order_id`, a valid `email`, a two-letter `delivery_country` and an accurate `estimated_delivery_date` in YYYY-MM-DD format. Check any optional product GTINs and dialog position separately.
+3. Check both badge positions and confirm that the store widget receives only the Merchant ID and position. Avoid enabling a second implementation for either widget.
+4. Check the consent flow in a customer session. Verify actual prompt display and account reporting separately. The automated tests do not contact Google.

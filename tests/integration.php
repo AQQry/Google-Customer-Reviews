@@ -1,25 +1,11 @@
 <?php
 // Run only on a disposable WooCommerce installation. Creates and removes test data.
-if ( PHP_SAPI !== 'cli' || empty( $argv[1] ) ) {
-    exit( 1 );
+require __DIR__ . '/bootstrap.php';
+
+if ( in_array( '--legacy', $argv, true ) || in_array( '--hpos', $argv, true ) ) {
+    $hpos = \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
+    check_gcr( $hpos === in_array( '--hpos', $argv, true ), 'Expected order storage in use' );
 }
-
-$_SERVER['HTTP_HOST']       = 'example.test';
-$_SERVER['REQUEST_URI']     = '/';
-$_SERVER['SERVER_PROTOCOL'] = 'HTTP/1.1';
-$_SERVER['REQUEST_METHOD']  = 'GET';
-require $argv[1];
-
-function check_gcr( $condition, $message ) {
-    if ( ! $condition ) {
-        throw new RuntimeException( $message );
-    }
-    echo "PASS: $message\n";
-}
-
-check_gcr( 'local' === wp_get_environment_type(), 'Local test site' );
-check_gcr( function_exists( 'wc_create_order' ) && function_exists( 'tp_gcr_enqueue_widgets' ), 'Both plugins are active' );
-add_filter( 'pre_wp_mail', '__return_true' );
 add_filter( 'pre_option_tp_gcr_merchant_id', function () { return '123456'; } );
 if ( in_array( '--disabled', $argv, true ) ) {
     add_filter( 'pre_option_tp_gcr_enabled', '__return_zero' );
@@ -35,6 +21,19 @@ if ( in_array( '--disabled', $argv, true ) ) {
     exit;
 }
 add_filter( 'pre_option_tp_gcr_enabled', '__return_true' );
+if ( in_array( '--badge', $argv, true ) ) {
+    add_filter( 'pre_option_tp_gcr_badge_enabled', '__return_true' );
+    add_filter( 'pre_option_tp_gcr_badge_position', function () { return 'bottom_right'; } );
+    add_filter( 'pre_option_tp_gcr_badge_shop_only', '__return_zero' );
+    ob_start();
+    do_action( 'wp_enqueue_scripts' );
+    do_action( 'wp_footer' );
+    $html = ob_get_clean();
+    check_gcr( 1 === substr_count( $html, '/assets/js/tp-gcr.js' ), 'Single badge script' );
+    check_gcr( false !== strpos( $html, '"badge":"RIGHT_BOTTOM"' ), 'Google store widget position' );
+    check_gcr( false !== strpos( $html, '"survey":null' ), 'Badge has no order data' );
+    exit;
+}
 add_filter( 'pre_option_tp_gcr_badge_enabled', '__return_zero' );
 add_filter( 'pre_option_tp_gcr_include_unpaid', '__return_zero' );
 add_filter( 'pre_option_tp_gcr_delivery_days', function () { return 3; } );
@@ -69,10 +68,28 @@ try {
     $survey = tp_gcr_get_survey( $id, tp_gcr_get_options() );
     check_gcr( 'DE' === $survey['delivery_country'], 'Shipping country takes priority' );
     check_gcr( [ [ 'gtin' => '0012345678905' ] ] === $survey['products'], 'Variation GTIN preserves leading zeros' );
+    check_gcr( ! tp_gcr_valid_gtin( '0012345678906' ) && ! tp_gcr_valid_gtin( '00000000' ), 'Invalid GTIN checksums and placeholders excluded' );
+    add_filter( 'tpgcr_gtin_value', '__return_empty_string' );
+    $without_gtin = tp_gcr_get_survey( $id, tp_gcr_get_options() );
+    check_gcr( $without_gtin && ! isset( $without_gtin['products'] ), 'Optional products omitted when GTIN is missing' );
+    remove_filter( 'tpgcr_gtin_value', '__return_empty_string' );
+    $invalid_country = function () { return 'DEU'; };
+    add_filter( 'woocommerce_order_get_shipping_country', $invalid_country );
+    check_gcr( null === tp_gcr_get_survey( $id, $options ), 'Malformed delivery country rejected' );
+    remove_filter( 'woocommerce_order_get_shipping_country', $invalid_country );
     $created = clone $order->get_date_created();
     check_gcr( $created->modify( '+3 days' )->format( 'Y-m-d' ) === $survey['estimated_delivery_date'], 'Delivery date' );
 
     do_action( 'wp_enqueue_scripts' );
+    if ( in_array( '--classic', $argv, true ) ) {
+        ob_start();
+        wc_get_template( 'checkout/thankyou.php', [ 'order' => $order ] );
+        do_action( 'wp_footer' );
+        $classic = ob_get_clean();
+        check_gcr( 1 === substr_count( $classic, '/assets/js/tp-gcr.js' ), 'Single script on classic confirmation' );
+        check_gcr( false !== strpos( $classic, '"delivery_country":"DE"' ), 'Survey on classic confirmation' );
+        return;
+    }
     tp_gcr_enqueue_widgets();
     check_gcr( ! wp_script_is( 'tp-gcr', 'enqueued' ), 'No assets on unrelated pages' );
 

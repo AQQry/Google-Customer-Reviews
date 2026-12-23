@@ -2,7 +2,8 @@
 /*
  * Plugin Name: TP Google Customer Reviews for WooCommerce
  * Description: Integrates Google Customer Reviews with WooCommerce, collecting customer feedback after purchase with configurable Merchant ID, language, and delivery time.
- * Version: 1.5.0
+ * Version: 1.6.0
+ * WC tested up to: 11.4.1
  * Author: TopPosition.eu
  * Author URI: https://www.topposition.eu/
  * Requires at least: 5.0
@@ -14,6 +15,13 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+define( 'TP_GCR_VERSION', '1.6.0' );
+define( 'TP_GCR_FILE', __FILE__ );
+
+if ( is_admin() ) {
+    require_once __DIR__ . '/includes/admin.php';
+}
 
 add_action( 'before_woocommerce_init', function () {
     if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
@@ -39,237 +47,42 @@ function tp_gcr_get_options() {
             'unpaid'        => (bool) get_option( 'tp_gcr_include_unpaid', 0 ),
             'badge_enabled' => (bool) get_option( 'tp_gcr_badge_enabled', 0 ),
             'badge_shop'    => (bool) get_option( 'tp_gcr_badge_shop_only', 0 ),
-            'badge_position'=> get_option( 'tp_gcr_badge_position', 'none' ),
+            'badge_position' => get_option( 'tp_gcr_badge_position', 'none' ),
             'opt_in_style'  => get_option( 'tp_gcr_opt_in_style', 'CENTER_DIALOG' ),
         ];
     }
     return $options;
 }
 
-// Add plugin settings menu
-function tp_gcr_add_admin_menu() {
-    add_options_page(
-        __( 'TP Google Customer Reviews', 'tp-gcr' ),
-        __( 'TP Google Customer Reviews', 'tp-gcr' ),
-        'manage_options',
-        'tp-google-customer-reviews',
-        'tp_gcr_options_page'
-    );
-}
-add_action( 'admin_menu', 'tp_gcr_add_admin_menu' );
-
-// Sanitization functions
-function tp_gcr_sanitize_merchant_id( $value ) {
-    return absint( $value );
+// Keep the Merchant Center account number exact when it is converted to a JavaScript number.
+function tp_gcr_valid_merchant_id( $value ) {
+    return ( is_int( $value ) || is_string( $value ) )
+        && preg_match( '/^[1-9][0-9]{0,15}$/D', (string) $value )
+        && $value <= min( PHP_INT_MAX, 9007199254740991 );
 }
 
-function tp_gcr_sanitize_language( $value ) {
-    return sanitize_text_field( $value );
+function tp_gcr_valid_days( $value ) {
+    // Limit the estimate to a four-digit calendar year for the Google payload.
+    return false !== filter_var( $value, FILTER_VALIDATE_INT, [
+        'options' => [ 'min_range' => 1, 'max_range' => 365 * ( 9999 - (int) gmdate( 'Y' ) ) ],
+    ] );
 }
 
-function tp_gcr_sanitize_delivery_days( $value ) {
-    return max( 1, (int) $value );
+function tp_gcr_valid_language( $value ) {
+    return is_string( $value ) && preg_match( '/^[a-z]{2,3}(?:-[a-z0-9]{2,8}){0,2}$/iD', $value );
 }
 
-function tp_gcr_sanitize_enabled( $value ) {
-    return $value ? 1 : 0;
-}
-
-function tp_gcr_sanitize_badge_position( $value ) {
-    $allowed = [ 'none', 'bottom_left', 'bottom_right' ];
-    return in_array( $value, $allowed, true ) ? $value : 'none';
-}
-
-function tp_gcr_sanitize_opt_in_style( $value ) {
-    $allowed = [ 'CENTER_DIALOG', 'BOTTOM_LEFT_DIALOG', 'BOTTOM_RIGHT_DIALOG' ];
-    return in_array( $value, $allowed, true ) ? $value : 'CENTER_DIALOG';
-}
-
-// Register settings
-function tp_gcr_settings_init() {
-    register_setting( 'tp_gcr_settings', 'tp_gcr_enabled', 'tp_gcr_sanitize_enabled' );
-    register_setting( 'tp_gcr_settings', 'tp_gcr_merchant_id', 'tp_gcr_sanitize_merchant_id' );
-    register_setting( 'tp_gcr_settings', 'tp_gcr_language', 'tp_gcr_sanitize_language' );
-    register_setting( 'tp_gcr_settings', 'tp_gcr_delivery_days', 'tp_gcr_sanitize_delivery_days' );
-    register_setting( 'tp_gcr_settings', 'tp_gcr_include_unpaid', 'tp_gcr_sanitize_enabled' );
-    register_setting( 'tp_gcr_settings', 'tp_gcr_badge_enabled', 'tp_gcr_sanitize_enabled' );
-    register_setting( 'tp_gcr_settings', 'tp_gcr_badge_shop_only', 'tp_gcr_sanitize_enabled' );
-    register_setting( 'tp_gcr_settings', 'tp_gcr_badge_position', 'tp_gcr_sanitize_badge_position' );
-    register_setting( 'tp_gcr_settings', 'tp_gcr_opt_in_style', 'tp_gcr_sanitize_opt_in_style' );
-
-    add_settings_section(
-        'tp_gcr_section',
-        __( 'Google Customer Reviews Settings', 'tp-gcr' ),
-        null,
-        'tp-google-customer-reviews'
-    );
-
-    add_settings_field(
-        'tp_gcr_enabled',
-        __( 'Enable Google Customer Reviews', 'tp-gcr' ),
-        'tp_gcr_enabled_render',
-        'tp-google-customer-reviews',
-        'tp_gcr_section'
-    );
-
-    add_settings_field(
-        'tp_gcr_merchant_id',
-        __( 'Google Merchant ID', 'tp-gcr' ),
-        'tp_gcr_merchant_id_render',
-        'tp-google-customer-reviews',
-        'tp_gcr_section'
-    );
-
-    add_settings_field(
-        'tp_gcr_language',
-        __( 'Language', 'tp-gcr' ),
-        'tp_gcr_language_render',
-        'tp-google-customer-reviews',
-        'tp_gcr_section'
-    );
-
-    add_settings_field(
-        'tp_gcr_delivery_days',
-        __( 'Estimated delivery time (days)', 'tp-gcr' ),
-        'tp_gcr_delivery_days_render',
-        'tp-google-customer-reviews',
-        'tp_gcr_section'
-    );
-
-    add_settings_section(
-        'tp_gcr_badge_section',
-        __( 'Rating Badge Settings', 'tp-gcr' ),
-        null,
-        'tp-google-customer-reviews'
-    );
-
-    add_settings_field(
-        'tp_gcr_badge_enabled',
-        __( 'Enable Rating Badge', 'tp-gcr' ),
-        'tp_gcr_badge_enabled_render',
-        'tp-google-customer-reviews',
-        'tp_gcr_badge_section'
-    );
-
-    add_settings_field(
-        'tp_gcr_badge_shop_only',
-        __( 'Only Show Badge in Shop', 'tp-gcr' ),
-        'tp_gcr_badge_shop_only_render',
-        'tp-google-customer-reviews',
-        'tp_gcr_badge_section'
-    );
-
-    add_settings_field(
-        'tp_gcr_badge_position',
-        __( 'Rating Badge Position', 'tp-gcr' ),
-        'tp_gcr_badge_position_render',
-        'tp-google-customer-reviews',
-        'tp_gcr_badge_section'
-    );
-
-    add_settings_section(
-        'tp_gcr_popup_section',
-        __( 'Survey Opt-in Popup Settings', 'tp-gcr' ),
-        null,
-        'tp-google-customer-reviews'
-    );
-
-    add_settings_field(
-        'tp_gcr_include_unpaid',
-        __( 'Orders awaiting payment', 'tp-gcr' ),
-        'tp_gcr_include_unpaid_render',
-        'tp-google-customer-reviews',
-        'tp_gcr_popup_section'
-    );
-
-    add_settings_field(
-        'tp_gcr_opt_in_style',
-        __( 'Popup Position', 'tp-gcr' ),
-        'tp_gcr_opt_in_style_render',
-        'tp-google-customer-reviews',
-        'tp_gcr_popup_section'
-    );
-}
-add_action( 'admin_init', 'tp_gcr_settings_init' );
-
-// Field rendering functions
-function tp_gcr_enabled_render() {
-    $options = tp_gcr_get_options();
-    echo "<input type='checkbox' name='tp_gcr_enabled' value='1' " . checked( $options['enabled'], 1, false ) . " />";
-}
-
-function tp_gcr_merchant_id_render() {
-    $options = tp_gcr_get_options();
-    echo "<input type='text' name='tp_gcr_merchant_id' value='" . esc_attr( $options['merchant_id'] ) . "' />";
-}
-
-function tp_gcr_language_render() {
-    $options = tp_gcr_get_options();
-    echo "<input type='text' name='tp_gcr_language' value='" . esc_attr( $options['language'] ) . "' />";
-}
-
-function tp_gcr_delivery_days_render() {
-    $options = tp_gcr_get_options();
-    echo "<input type='number' name='tp_gcr_delivery_days' value='" . esc_attr( $options['delivery_days'] ) . "' min='1' />";
-}
-
-function tp_gcr_badge_enabled_render() {
-    $options = tp_gcr_get_options();
-    echo "<input type='checkbox' name='tp_gcr_badge_enabled' value='1' " . checked( $options['badge_enabled'], 1, false ) . " />";
-}
-
-function tp_gcr_badge_shop_only_render() {
-    $options = tp_gcr_get_options();
-    echo "<input type='checkbox' name='tp_gcr_badge_shop_only' value='1' " . checked( $options['badge_shop'], 1, false ) . " />";
-}
-
-function tp_gcr_badge_position_render() {
-    $options   = tp_gcr_get_options();
-    $positions = [
-        'none'        => __( 'None', 'tp-gcr' ),
-        'bottom_left' => __( 'Bottom Left', 'tp-gcr' ),
-        'bottom_right'=> __( 'Bottom Right', 'tp-gcr' ),
-    ];
-    echo "<select name='tp_gcr_badge_position'>";
-    foreach ( $positions as $value => $label ) {
-        echo "<option value='" . esc_attr( $value ) . "' " . selected( $options['badge_position'], $value, false ) . ">" . esc_html( $label ) . "</option>";
+// Validate the check digit after the shop's GTIN filters have run. Preserve leading zeros.
+function tp_gcr_valid_gtin( $gtin ) {
+    if ( ! in_array( strlen( $gtin ), [ 8, 12, 13, 14 ], true )
+        || ! preg_match( '/^[0-9]+$/D', $gtin ) || '' === trim( $gtin, '0' ) ) {
+        return false;
     }
-    echo '</select>';
-}
-
-function tp_gcr_include_unpaid_render() {
-    $options = tp_gcr_get_options();
-    echo "<label><input type='checkbox' name='tp_gcr_include_unpaid' value='1' " . checked( $options['unpaid'], 1, false ) . " /> ";
-    esc_html_e( 'Also send order details to Google to show the survey opt-in for pending and on-hold orders.', 'tp-gcr' );
-    echo '</label>';
-}
-
-function tp_gcr_opt_in_style_render() {
-    $options   = tp_gcr_get_options();
-    $positions = [
-        'CENTER_DIALOG'       => __( 'Center', 'tp-gcr' ),
-        'BOTTOM_LEFT_DIALOG'  => __( 'Bottom Left', 'tp-gcr' ),
-        'BOTTOM_RIGHT_DIALOG' => __( 'Bottom Right', 'tp-gcr' ),
-    ];
-    echo "<select name='tp_gcr_opt_in_style'>";
-    foreach ( $positions as $value => $label ) {
-        echo "<option value='" . esc_attr( $value ) . "' " . selected( $options['opt_in_style'], $value, false ) . ">" . esc_html( $label ) . "</option>";
+    $sum = 0;
+    foreach ( str_split( strrev( $gtin ) ) as $index => $digit ) {
+        $sum += (int) $digit * ( $index % 2 ? 3 : 1 );
     }
-    echo '</select>';
-}
-
-// Settings page
-function tp_gcr_options_page() {
-    ?>
-    <form action='options.php' method='post'>
-        <h2><?php esc_html_e( 'TP Google Customer Reviews for WooCommerce', 'tp-gcr' ); ?></h2>
-        <?php
-        settings_fields( 'tp_gcr_settings' );
-        do_settings_sections( 'tp-google-customer-reviews' );
-        submit_button();
-        ?>
-    </form>
-    <?php
+    return 0 === $sum % 10;
 }
 
 // Read the purchased variation itself. A parent can have a different GTIN.
@@ -288,7 +101,7 @@ function tp_gcr_get_products( $order ) {
         }
         $gtin = apply_filters( 'tpgcr_gtin_value', $gtin, $product );
         $gtin = is_scalar( $gtin ) ? trim( (string) $gtin ) : '';
-        if ( '' !== $gtin ) {
+        if ( tp_gcr_valid_gtin( $gtin ) ) {
             $products[] = [ 'gtin' => $gtin ];
         }
     }
@@ -302,23 +115,24 @@ function tp_gcr_get_survey( $order_id, $options ) {
         $statuses[] = 'pending';
         $statuses[] = 'on-hold';
     }
-    if ( ! $order || ! $order->has_status( $statuses ) ) {
+    if ( ! $order || ! $order->has_status( $statuses ) || ! tp_gcr_valid_days( $options['delivery_days'] ) ) {
         return null;
     }
 
-    $country = $order->get_shipping_country() ?: $order->get_billing_country();
-    $email   = $order->get_billing_email();
-    if ( ! $country || ! is_email( $email ) ) {
+    $number  = trim( (string) $order->get_order_number() );
+    $country = strtoupper( (string) ( $order->get_shipping_country() ?: $order->get_billing_country() ) );
+    $email   = (string) $order->get_billing_email();
+    $created = $order->get_date_created();
+    if ( '' === $number || ! preg_match( '/^[A-Z]{2}$/D', $country ) || ! is_email( $email ) || ! $created ) {
         return null;
     }
 
     // WC_Order can share its date object with other callbacks on this request.
-    $created  = $order->get_date_created();
-    $delivery = $created ? clone $created : new WC_DateTime( 'now', new DateTimeZone( wc_timezone_string() ) );
-    $delivery->modify( '+' . $options['delivery_days'] . ' days' );
+    $delivery = clone $created;
+    $delivery->modify( '+' . (int) $options['delivery_days'] . ' days' );
 
     $survey = [
-        'order_id'                => (string) $order->get_order_number(),
+        'order_id'                => $number,
         'email'                   => $email,
         'delivery_country'        => $country,
         'estimated_delivery_date' => $delivery->format( 'Y-m-d' ),
@@ -351,11 +165,13 @@ function tp_gcr_enqueue_widgets() {
         return;
     }
     $options = tp_gcr_get_options();
-    if ( ! $options['enabled'] || empty( $options['merchant_id'] ) ) {
+    if ( ! $options['enabled'] || ! tp_gcr_valid_merchant_id( $options['merchant_id'] ) ) {
         return;
     }
 
-    $badge = $options['badge_enabled'] && 'none' !== $options['badge_position']
+    $positions = [ 'bottom_left' => 'LEFT_BOTTOM', 'bottom_right' => 'RIGHT_BOTTOM' ];
+    $badge = $options['badge_enabled'] && is_string( $options['badge_position'] )
+        && isset( $positions[ $options['badge_position'] ] )
         && ( ! $options['badge_shop'] || is_woocommerce() );
     if ( ! $order_id && ! $badge ) {
         return;
@@ -371,15 +187,15 @@ function tp_gcr_enqueue_widgets() {
 
     $config = [
         'merchantId' => (int) $options['merchant_id'],
-        'lang'       => $options['language'],
+        'lang'       => tp_gcr_valid_language( $options['language'] ) ? $options['language'] : '',
         'survey'     => $survey,
-        'badge'      => $badge ? strtoupper( $options['badge_position'] ) : null,
+        'badge'      => $badge ? $positions[ $options['badge_position'] ] : null,
     ];
     $json = wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
     if ( false === $json ) {
         return;
     }
-    wp_enqueue_script( 'tp-gcr', plugin_dir_url( __FILE__ ) . 'assets/js/tp-gcr.js', [], '1.5.0', true );
+    wp_enqueue_script( 'tp-gcr', plugin_dir_url( __FILE__ ) . 'assets/js/tp-gcr.js', [], TP_GCR_VERSION, true );
     wp_add_inline_script( 'tp-gcr', 'window.tpGcrConfig = ' . $json . ';', 'before' );
 }
 add_action( 'wp_footer', 'tp_gcr_enqueue_widgets' );
