@@ -1,0 +1,104 @@
+<?php
+// Run only on a disposable WooCommerce installation. Creates and removes test data.
+if ( PHP_SAPI !== 'cli' || empty( $argv[1] ) ) {
+    exit( 1 );
+}
+
+$_SERVER['HTTP_HOST']       = 'example.test';
+$_SERVER['REQUEST_URI']     = '/';
+$_SERVER['SERVER_PROTOCOL'] = 'HTTP/1.1';
+$_SERVER['REQUEST_METHOD']  = 'GET';
+require $argv[1];
+
+function check_gcr( $condition, $message ) {
+    if ( ! $condition ) {
+        throw new RuntimeException( $message );
+    }
+    echo "PASS: $message\n";
+}
+
+check_gcr( 'local' === wp_get_environment_type(), 'Local test site' );
+check_gcr( function_exists( 'wc_create_order' ) && function_exists( 'tp_gcr_enqueue_widgets' ), 'Both plugins are active' );
+add_filter( 'pre_wp_mail', '__return_true' );
+add_filter( 'pre_option_tp_gcr_merchant_id', function () { return '123456'; } );
+if ( in_array( '--disabled', $argv, true ) ) {
+    add_filter( 'pre_option_tp_gcr_enabled', '__return_zero' );
+    add_filter( 'pre_option_tp_gcr_badge_enabled', '__return_true' );
+    add_filter( 'pre_option_tp_gcr_badge_position', function () { return 'bottom_left'; } );
+    add_filter( 'pre_option_tp_gcr_badge_shop_only', '__return_zero' );
+    ob_start();
+    do_action( 'wp_enqueue_scripts' );
+    do_action( 'wp_footer' );
+    $html = ob_get_clean();
+    check_gcr( false === strpos( $html, '/assets/js/tp-gcr.js' ), 'Master switch disables the widget script' );
+    check_gcr( false === strpos( $html, 'apis.google.com/js/platform.js' ), 'Disabled badge cannot load Google' );
+    exit;
+}
+add_filter( 'pre_option_tp_gcr_enabled', '__return_true' );
+add_filter( 'pre_option_tp_gcr_badge_enabled', '__return_zero' );
+add_filter( 'pre_option_tp_gcr_include_unpaid', '__return_zero' );
+add_filter( 'pre_option_tp_gcr_delivery_days', function () { return 3; } );
+
+$parent    = new WC_Product_Variable();
+$variation = new WC_Product_Variation();
+$order     = new WC_Order();
+try {
+    $parent->set_name( 'Test product' );
+    $parent->update_meta_data( '_gtin', '4006381333931' );
+    $parent->save();
+    $variation->set_parent_id( $parent->get_id() );
+    $variation->set_regular_price( '10' );
+    $variation->update_meta_data( '_gtin', '0012345678905' );
+    $variation->save();
+
+    $order->set_billing_country( 'PL' );
+    $order->set_billing_email( 'customer@example.test' );
+    $order->set_status( 'on-hold' );
+    $order->save();
+    $order->add_product( $variation );
+    $id      = $order->get_id();
+    $options = tp_gcr_get_options();
+    check_gcr( null === tp_gcr_get_survey( $id, $options ), 'Unconfirmed payments excluded by default' );
+    $options['unpaid'] = true;
+    $survey = tp_gcr_get_survey( $id, $options );
+    check_gcr( 'PL' === $survey['delivery_country'], 'Billing country fallback with optional on-hold orders' );
+
+    $order->set_status( 'processing' );
+    $order->set_shipping_country( 'DE' );
+    $order->save();
+    $survey = tp_gcr_get_survey( $id, tp_gcr_get_options() );
+    check_gcr( 'DE' === $survey['delivery_country'], 'Shipping country takes priority' );
+    check_gcr( [ [ 'gtin' => '0012345678905' ] ] === $survey['products'], 'Variation GTIN preserves leading zeros' );
+    $created = clone $order->get_date_created();
+    check_gcr( $created->modify( '+3 days' )->format( 'Y-m-d' ) === $survey['estimated_delivery_date'], 'Delivery date' );
+
+    do_action( 'wp_enqueue_scripts' );
+    tp_gcr_enqueue_widgets();
+    check_gcr( ! wp_script_is( 'tp-gcr', 'enqueued' ), 'No assets on unrelated pages' );
+
+    set_query_var( 'order-received', $id );
+    $_GET['key'] = 'invalid';
+    $block = '<!-- wp:woocommerce/order-confirmation-additional-information /-->';
+    do_blocks( $block );
+    check_gcr( ! tp_gcr_survey_order_id(), 'Invalid order key gives no survey' );
+    $_GET['key'] = $order->get_order_key();
+    do_blocks( $block );
+    check_gcr( $id === tp_gcr_survey_order_id(), 'Confirmation block passes the verified order' );
+
+    add_filter( 'tp_gcr_should_load', '__return_false' );
+    tp_gcr_enqueue_widgets();
+    check_gcr( ! wp_script_is( 'tp-gcr', 'enqueued' ), 'Consent filter blocks both widgets' );
+    remove_filter( 'tp_gcr_should_load', '__return_false' );
+
+    ob_start();
+    do_action( 'wp_footer' );
+    $html = ob_get_clean();
+    check_gcr( 1 === substr_count( $html, '/assets/js/tp-gcr.js' ), 'One script after block rendering' );
+    check_gcr( false !== strpos( $html, '"delivery_country":"DE"' ), 'Survey configuration reaches the footer' );
+} finally {
+    foreach ( [ $order, $variation, $parent ] as $fixture ) {
+        if ( $fixture->get_id() ) {
+            $fixture->delete( true );
+        }
+    }
+}

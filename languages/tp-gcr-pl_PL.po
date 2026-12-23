@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TP Google Customer Reviews 1.3.0\n"
-"POT-Creation-Date: 2024-01-01 00:00+0000\n"
-"PO-Revision-Date: 2024-01-01 00:00+0000\n"
+"Project-Id-Version: TP Google Customer Reviews 1.5.0\n"
+"POT-Creation-Date: 2026-12-23 10:21+0000\n"
+"PO-Revision-Date: 2026-12-23 10:21+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: pl_PL\n"
@@ -11,31 +11,78 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1?0:n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20)?1:2);\n"
 
-#: tp-google-customer-reviews.php:37 tp-google-customer-reviews.php:38
+#: tp-google-customer-reviews.php:52 tp-google-customer-reviews.php:53
 msgid "TP Google Customer Reviews"
 msgstr "TP Google Customer Reviews"
 
-#: tp-google-customer-reviews.php:67
+#: tp-google-customer-reviews.php:102
 msgid "Google Customer Reviews Settings"
 msgstr "Ustawienia Google Customer Reviews"
 
-#: tp-google-customer-reviews.php:74
-msgid "Google Merchant ID"
-msgstr "Google Merchant ID"
-
-#: tp-google-customer-reviews.php:82
-msgid "Language"
-msgstr "Język"
-
-#: tp-google-customer-reviews.php:90
-msgid "Estimated delivery time (days)"
-msgstr "Przewidywany czas dostawy (dni)"
-
-#: tp-google-customer-reviews.php:118
-msgid "TP Google Customer Reviews for WooCommerce"
-msgstr "TP Google Customer Reviews dla WooCommerce"
-
-#: tp-google-customer-reviews.php:76
+#: tp-google-customer-reviews.php:109
 msgid "Enable Google Customer Reviews"
 msgstr "Włącz Google Customer Reviews"
 
+#: tp-google-customer-reviews.php:117
+msgid "Google Merchant ID"
+msgstr "Identyfikator sprzedawcy Google"
+
+#: tp-google-customer-reviews.php:125
+msgid "Language"
+msgstr "Język"
+
+#: tp-google-customer-reviews.php:133
+msgid "Estimated delivery time (days)"
+msgstr "Przewidywany czas dostawy (dni)"
+
+#: tp-google-customer-reviews.php:141
+msgid "Rating Badge Settings"
+msgstr "Ustawienia odznaki z oceną"
+
+#: tp-google-customer-reviews.php:148
+msgid "Enable Rating Badge"
+msgstr "Włącz odznakę z oceną"
+
+#: tp-google-customer-reviews.php:156
+msgid "Only Show Badge in Shop"
+msgstr "Pokazuj odznakę tylko w sklepie"
+
+#: tp-google-customer-reviews.php:164
+msgid "Rating Badge Position"
+msgstr "Położenie odznaki z oceną"
+
+#: tp-google-customer-reviews.php:172
+msgid "Survey Opt-in Popup Settings"
+msgstr "Ustawienia okna zgody na ankietę"
+
+#: tp-google-customer-reviews.php:179
+msgid "Orders awaiting payment"
+msgstr "Zamówienia oczekujące na płatność"
+
+#: tp-google-customer-reviews.php:187
+msgid "Popup Position"
+msgstr "Położenie okna"
+
+#: tp-google-customer-reviews.php:229
+msgid "None"
+msgstr "Brak"
+
+#: tp-google-customer-reviews.php:230 tp-google-customer-reviews.php:251
+msgid "Bottom Left"
+msgstr "Lewy dolny róg"
+
+#: tp-google-customer-reviews.php:231 tp-google-customer-reviews.php:252
+msgid "Bottom Right"
+msgstr "Prawy dolny róg"
+
+#: tp-google-customer-reviews.php:243
+msgid "Also send order details to Google to show the survey opt-in for pending and on-hold orders."
+msgstr "Przekazuj Google dane zamówień oczekujących na płatność i wstrzymanych, aby wyświetlić okno zgody na ankietę również dla tych zamówień."
+
+#: tp-google-customer-reviews.php:250
+msgid "Center"
+msgstr "Na środku"
+
+#: tp-google-customer-reviews.php:265
+msgid "TP Google Customer Reviews for WooCommerce"
+msgstr "TP Google Customer Reviews dla WooCommerce"
