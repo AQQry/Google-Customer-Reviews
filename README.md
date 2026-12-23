@@ -1,5 +1,7 @@
 # TP Google Customer Reviews for WooCommerce
 
+[Changelog](CHANGELOG.md#english) · [Historia zmian](CHANGELOG.md#polski)
+
 ## English
 
 ### Overview
