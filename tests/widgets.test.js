@@ -5,20 +5,33 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(require.resolve('../assets/js/tp-gcr.js'), 'utf8');
 
-function run(config, { platformLoaded = false, badgeLoaded = false } = {}) {
+function run(config, { platformLoaded = false, badgeLoaded = false, cookie = '', marketing = true, fail = false, duplicate = false } = {}) {
     const scripts = [];
     const surveys = [];
     const badges = [];
+    const receipts = [];
+    const warnings = [];
     const gapi = {
         load(name, done) { assert.equal(name, 'surveyoptin'); done(); },
-        surveyoptin: { render(data) { surveys.push(data); } }
+        surveyoptin: { render(data) {
+            if (fail) throw new Error(data.email);
+            surveys.push(data);
+        } }
     };
     const window = {
+        wp_has_consent(category) { return category === 'marketing' && marketing; },
+        renderOptIn: duplicate ? function () {} : undefined,
+        console: { warn(code) { warnings.push(code); } },
+        async fetch(url, args) {
+            receipts.push({ url, body: Object.fromEntries(args.body) });
+            return { ok: true };
+        },
         ___gcfg: { existing: true },
         tpGcrConfig: { merchantId: 123, lang: 'pl', ...config },
         gapi: platformLoaded ? gapi : undefined
     };
     const document = {
+        cookie,
         getElementById(id) { return badgeLoaded && id === 'merchantWidgetScript'; },
         createElement(tag) {
             assert.equal(tag, 'script');
@@ -26,7 +39,7 @@ function run(config, { platformLoaded = false, badgeLoaded = false } = {}) {
         },
         head: { appendChild(script) { scripts.push(script); } }
     };
-    vm.runInNewContext(source, { window, document });
+    vm.runInNewContext(source, { window, document, URLSearchParams });
     for (const script of scripts) {
         assert.equal(script.async, true);
         if (script.id === 'merchantWidgetScript') {
@@ -41,7 +54,7 @@ function run(config, { platformLoaded = false, badgeLoaded = false } = {}) {
     }
     assert.equal(window.tpGcrRunCallbacks, undefined);
     assert.equal(window.tpGcrConfig, undefined);
-    return { scripts, surveys, badges, language: window.___gcfg };
+    return { scripts, surveys, badges, receipts, warnings, language: window.___gcfg };
 }
 
 test('survey data does not reach the store widget', () => {
@@ -76,4 +89,41 @@ test('automatic language leaves the existing configuration intact', () => {
     const result = run({ survey: { order_id: '9' }, lang: '' });
     assert.deepEqual(result.language, { existing: true });
     assert.equal(result.surveys.length, 1);
+});
+
+test('denial in a cached page prevents both external scripts', () => {
+    const widgets = { survey: { order_id: '42' }, badge: 'LEFT_BOTTOM' };
+    for (const [source, options] of [
+        ['wp', { marketing: false }],
+        ['complianz', { cookie: 'cmplz_marketing=deny' }],
+        ['cookieyes', { cookie: 'cookieyes-consent=consent:yes,advertisement:no' }],
+        ['cookieyes', { cookie: 'cookieyes-consent=%zz' }]
+    ]) {
+        assert.equal(run({ ...widgets, consent: [source] }, options).scripts.length, 0);
+    }
+});
+
+test('CookieYes, Complianz and WP Consent API all allow the survey', () => {
+    const result = run({ survey: { order_id: '42' }, consent: ['cookieyes', 'complianz', 'wp'] }, {
+        cookie: 'cmplz_marketing=allow; cookieyes-consent=consent%3Ayes%2Cadvertisement%3Ayes'
+    });
+    assert.equal(result.surveys.length, 1);
+});
+
+test('receipt is separate from survey and sent only after a successful call', () => {
+    const receipt = { order: 11, nonce: 'example', url: '/wp-admin/admin-ajax.php' };
+    const survey = { order_id: 'ABC', email: 'tester@example.test' };
+    const result = run({ receipt, survey, debug: true });
+    assert.deepEqual(result.receipts, [{ url: receipt.url, body: { action: 'tp_gcr_rendered', order: '11', nonce: 'example' } }]);
+    assert.equal(result.surveys[0].nonce, undefined);
+    const failed = run({ receipt, survey, debug: true }, { fail: true });
+    assert.equal(failed.receipts.length, 0);
+    assert.deepEqual(failed.warnings, ['[TP GCR] survey_render_failed']);
+});
+
+test('existing opt-in callback suppresses conflicting survey only', () => {
+    const result = run({ survey: { order_id: '42' }, badge: 'LEFT_BOTTOM', debug: true }, { duplicate: true });
+    assert.equal(result.surveys.length, 0);
+    assert.equal(result.badges.length, 1);
+    assert.deepEqual(result.warnings, ['[TP GCR] duplicate_survey']);
 });

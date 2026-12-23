@@ -56,6 +56,9 @@ try {
     $order->save();
     $order->add_product( $variation );
     $id      = $order->get_id();
+    $rules = tp_gcr_get_options();
+    $rules['product_days'] = $parent->get_id() . "=9\n" . $variation->get_id() . '=5';
+    check_gcr( 5 === tp_gcr_order_days( $order, 'PL', $rules ), 'Variation minimum overrides parent' );
     $options = tp_gcr_get_options();
     check_gcr( null === tp_gcr_get_survey( $id, $options ), 'Unconfirmed payments excluded by default' );
     $options['unpaid'] = true;
@@ -112,6 +115,10 @@ try {
     $html = ob_get_clean();
     check_gcr( 1 === substr_count( $html, '/assets/js/tp-gcr.js' ), 'One script after block rendering' );
     check_gcr( false !== strpos( $html, '"delivery_country":"DE"' ), 'Survey configuration reaches the footer' );
+    $receipt = tp_gcr_render_receipt( $order );
+    check_gcr( ! tp_gcr_mark_rendered( $id, 'invalid' ), 'Invalid receipt cannot suppress the survey' );
+    check_gcr( tp_gcr_mark_rendered( $id, $receipt['nonce'] ), 'Confirmed render stored on the order' );
+    check_gcr( null === tp_gcr_get_survey( $id, $options ), 'Reload cannot prompt again' );
 } finally {
     foreach ( [ $order, $variation, $parent ] as $fixture ) {
         if ( $fixture->get_id() ) {

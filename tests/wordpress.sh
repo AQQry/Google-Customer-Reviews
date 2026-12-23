@@ -44,7 +44,9 @@ for phase in install activate hpos; do php tests/setup.php "$phase"; done
 for flag in --disabled --badge --hpos --legacy --classic; do
     php tests/integration.php "$TP_GCR_TEST_SITE/wp-load.php" "$flag"
 done
-php tests/admin.php "$TP_GCR_TEST_SITE/wp-load.php"
+for suite in admin consent updates delivery; do
+    php "tests/$suite.php" "$TP_GCR_TEST_SITE/wp-load.php"
+done
 if [[ -f "$log" ]] && grep -E 'PHP (Fatal|Parse) error|tp-google-customer-reviews/.* on line' "$log"; then
     exit 1
 fi

@@ -31,9 +31,33 @@ function tp_gcr_diagnostics( $options ) {
             ? __( 'Badge scope is limited to shop pages.', 'tp-gcr' )
             : __( 'Badge scope includes the entire site.', 'tp-gcr' ) ];
     }
-    $checks['consent'] = [ 'info', has_filter( 'tp_gcr_should_load' )
-        ? __( 'A loading filter is registered. Test consent as a customer.', 'tp-gcr' )
-        : __( 'No tp_gcr_should_load filter is registered. Check your consent setup before going live.', 'tp-gcr' ) ];
+    $sources = tp_gcr_consent_sources( $options['consent_mode'] );
+    $names = [ 'wp' => 'WP Consent API', 'cookieyes' => 'CookieYes', 'complianz' => 'Complianz' ];
+    if ( 'wp' === $options['consent_mode'] && ! function_exists( 'wp_has_consent' ) ) {
+        $checks['consent'] = [ 'warning', __( 'WP Consent API is unavailable. Both widgets are blocked.', 'tp-gcr' ) ];
+    } elseif ( [ 'wp' ] === $sources && function_exists( 'wp_get_consent_type' ) && ! wp_get_consent_type() ) {
+        $checks['consent'] = [ 'warning', __( 'WP Consent API has no server-side consent type. Check that the banner defines consent in the browser.', 'tp-gcr' ) ];
+    } elseif ( $sources ) {
+        $checks['consent'] = [ 'info', implode( ' + ', array_intersect_key( $names, array_flip( $sources ) ) ) . ' ' .
+            __( 'Test acceptance and refusal in a customer session.', 'tp-gcr' ) ];
+    } else {
+        $checks['consent'] = has_filter( 'tp_gcr_should_load' )
+            ? [ 'info', __( 'A loading filter is registered. Test consent as a customer.', 'tp-gcr' ) ]
+            : [ 'warning', __( 'No consent integration detected. Automatic mode allows both widgets. Check the banner settings.', 'tp-gcr' ) ];
+    }
+    $gla = get_option( 'gla_google_customer_reviews', [] );
+    if ( ! empty( $gla['gcr_collect_reviews_after_purchase'] ) || ! empty( $gla['gcr_badge_widget_enabled'] ) ) {
+        $checks['conflict'] = [ 'warning', __( 'Google for WooCommerce also has reviews enabled. Keep only one provider for each widget.', 'tp-gcr' ) ];
+    }
+    if ( $options['github_updates'] ) {
+        if ( plugin_basename( TP_GCR_FILE ) !== TP_GCR_BASENAME ) {
+            $checks['updates'] = [ 'warning', __( 'Install the release ZIP in the tp-google-customer-reviews folder to use GitHub updates.', 'tp-gcr' ) ];
+        } elseif ( version_compare( get_bloginfo( 'version' ), '5.8', '<' ) ) {
+            $checks['updates'] = [ 'warning', __( 'GitHub updates require WordPress 5.8 or later.', 'tp-gcr' ) ];
+        } elseif ( 'unavailable' === get_site_transient( 'tp_gcr_latest_release' ) ) {
+            $checks['updates'] = [ 'warning', __( 'No verified release ZIP was available at the last GitHub check.', 'tp-gcr' ) ];
+        }
+    }
     return $checks;
 }
 

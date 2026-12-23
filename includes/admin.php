@@ -18,12 +18,30 @@ function tp_gcr_add_admin_menu() {
 add_action( 'admin_menu', 'tp_gcr_add_admin_menu' );
 
 function tp_gcr_fields() {
-    return [
+    $fields = [
         'enabled' => [
             'section' => 'general',
             'type'    => 'checkbox',
             'label'   => __( 'Enable Google Customer Reviews', 'tp-gcr' ),
             'help'    => __( 'Turn this off to stop both the survey and the badge from loading.', 'tp-gcr' ),
+        ],
+        'consent_mode' => [
+            'section' => 'general',
+            'type'    => 'select',
+            'label'   => __( 'Marketing consent', 'tp-gcr' ),
+            'help'    => __( 'Automatic mode checks detected plugins. Select the banner explicitly if installed outside WordPress. After changing consent, reload the page.', 'tp-gcr' ),
+            'choices' => [
+                'auto'      => __( 'Automatic', 'tp-gcr' ),
+                'wp'        => 'WP Consent API',
+                'cookieyes' => 'CookieYes',
+                'complianz' => 'Complianz',
+            ],
+        ],
+        'debug' => [
+            'section' => 'general',
+            'type'    => 'checkbox',
+            'label'   => __( 'Browser diagnostics', 'tp-gcr' ),
+            'help'    => __( 'Log widget errors and conflicts in the browser console without email addresses or order numbers.', 'tp-gcr' ),
         ],
         'merchant_id' => [
             'section' => 'general',
@@ -38,10 +56,46 @@ function tp_gcr_fields() {
             'help'    => __( 'Use a Google survey language code such as pl or en. Leave blank for automatic language selection.', 'tp-gcr' ),
         ],
         'delivery_days' => [
-            'section' => 'survey',
+            'section' => 'delivery',
             'type'    => 'number',
             'label'   => __( 'Estimated delivery time (days)', 'tp-gcr' ),
-            'help'    => __( 'Count calendar days from purchase through delivery, including preparation and weekends. Google uses this date to schedule the survey.', 'tp-gcr' ),
+            'help'    => __( 'Default time from purchase to delivery, including preparation. Use at least one day. Google uses the estimate to schedule the survey.', 'tp-gcr' ),
+        ],
+        'business_days' => [
+            'section' => 'delivery',
+            'type'    => 'checkbox',
+            'label'   => __( 'Skip weekends', 'tp-gcr' ),
+            'help'    => __( 'Count Monday to Friday only. Orders placed on closed days start on the next open day.', 'tp-gcr' ),
+        ],
+        'cutoff' => [
+            'section' => 'delivery',
+            'type'    => 'time',
+            'label'   => __( 'Order cutoff', 'tp-gcr' ),
+            'help'    => __( 'Orders at or after this time start on the next open day in the store time zone. Leave blank for no cutoff.', 'tp-gcr' ),
+        ],
+        'holidays' => [
+            'section' => 'delivery',
+            'type'    => 'textarea',
+            'label'   => __( 'Holidays and closures', 'tp-gcr' ),
+            'help'    => __( 'Enter one closed date per line, for example 2027-01-01. Update the list each year.', 'tp-gcr' ),
+        ],
+        'country_days' => [
+            'section' => 'delivery',
+            'type'    => 'textarea',
+            'label'   => __( 'Days by destination', 'tp-gcr' ),
+            'help'    => __( 'Enter one country code and duration per line, for example PL=2. Matching rules replace the default.', 'tp-gcr' ),
+        ],
+        'method_days' => [
+            'section' => 'delivery',
+            'type'    => 'textarea',
+            'label'   => __( 'Days by shipping method', 'tp-gcr' ),
+            'help'    => __( 'One rule per line, for example flat_rate=3 or flat_rate:12=2 for instance 12. The longer of the shipping and country estimates applies.', 'tp-gcr' ),
+        ],
+        'product_days' => [
+            'section' => 'delivery',
+            'type'    => 'textarea',
+            'label'   => __( 'Minimum days by product', 'tp-gcr' ),
+            'help'    => __( 'One product or variation ID per line, for example 123=5. Variation rules override parent rules. The longest minimum in the order applies.', 'tp-gcr' ),
         ],
         'include_unpaid' => [
             'section' => 'survey',
@@ -86,6 +140,15 @@ function tp_gcr_fields() {
             ],
         ],
     ];
+    if ( ( ! is_multisite() || is_main_site() ) && current_user_can( 'update_plugins' ) ) {
+        $fields['github_updates'] = [
+            'section' => 'general',
+            'type'    => 'checkbox',
+            'label'   => __( 'Updates from GitHub', 'tp-gcr' ),
+            'help'    => __( 'Allow WordPress to check GitHub for stable releases. Enable automatic installation separately on the Plugins screen.', 'tp-gcr' ),
+        ];
+    }
+    return $fields;
 }
 
 function tp_gcr_sanitize_field( $name, $value, $field ) {
@@ -100,6 +163,12 @@ function tp_gcr_sanitize_field( $name, $value, $field ) {
         return $value;
     }
     if ( 'language' === $name && ( '' === $value || tp_gcr_valid_language( $value ) ) ) {
+        return $value;
+    }
+    if ( 'time' === $field['type'] && ( '' === $value || preg_match( '/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $value ) ) ) {
+        return $value;
+    }
+    if ( 'textarea' === $field['type'] && false !== tp_gcr_delivery_rules( $name, $value ) ) {
         return $value;
     }
     if ( 'delivery_days' === $name && tp_gcr_valid_days( $value ) ) {
@@ -118,6 +187,7 @@ function tp_gcr_settings_init() {
         'general' => __( 'Google Customer Reviews Settings', 'tp-gcr' ),
         'survey'  => __( 'Survey Opt-in Popup Settings', 'tp-gcr' ),
         'badge'   => __( 'Rating Badge Settings', 'tp-gcr' ),
+        'delivery' => __( 'Delivery calendar', 'tp-gcr' ),
     ];
     foreach ( $sections as $section => $title ) {
         add_settings_section( 'tp_gcr_' . $section, $title, null, $page );
@@ -149,6 +219,10 @@ function tp_gcr_render_field( $field ) {
         echo '</select>';
     } elseif ( 'checkbox' === $field['type'] ) {
         printf( '<input type="checkbox" %s value="1" %s>', $attrs, checked( $value, true, false ) );
+    } elseif ( 'textarea' === $field['type'] ) {
+        printf( '<textarea %s rows="3" class="large-text code">%s</textarea>', $attrs, esc_textarea( $value ) );
+    } elseif ( 'time' === $field['type'] ) {
+        printf( '<input type="time" %s value="%s">', $attrs, esc_attr( $value ) );
     } elseif ( 'number' === $field['type'] ) {
         printf( '<input type="number" %s min="1" required value="%s">', $attrs, esc_attr( $value ) );
     } else {

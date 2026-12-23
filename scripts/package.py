@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SLUG = 'tp-google-customer-reviews'
 FILES = [
     f'{SLUG}.php', 'README.md', 'CHANGELOG.md',
-    'includes/admin.php', 'includes/diagnostics.php',
+    'includes/delivery.php', 'includes/updates.php', 'includes/consent.php', 'includes/admin.php', 'includes/diagnostics.php',
     'assets/js/tp-gcr.js', 'assets/css/admin.css',
     'languages/tp-gcr-en_US.po', 'languages/tp-gcr-en_US.mo',
     'languages/tp-gcr-pl_PL.po', 'languages/tp-gcr-pl_PL.mo',

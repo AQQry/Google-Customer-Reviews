@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: TP Google Customer Reviews 1.6.0\n"
-"POT-Creation-Date: 2026-12-23 21:30+0000\n"
-"PO-Revision-Date: 2026-12-23 21:30+0000\n"
+"Project-Id-Version: TP Google Customer Reviews 1.7.0\n"
+"POT-Creation-Date: 2026-12-23 21:50+0000\n"
+"PO-Revision-Date: 2026-12-23 21:50+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: pl_PL\n"
@@ -24,103 +24,183 @@ msgid "Turn this off to stop both the survey and the badge from loading."
 msgstr "Wyłączenie tej opcji zatrzymuje ładowanie formularza i odznaki."
 
 #: includes/admin.php:31
+msgid "Marketing consent"
+msgstr "Zgoda marketingowa"
+
+#: includes/admin.php:32
+msgid "Automatic mode checks detected plugins. Select the banner explicitly if installed outside WordPress. After changing consent, reload the page."
+msgstr "Tryb automatyczny sprawdza wykryte wtyczki. Jeśli baner działa poza WordPressem, wybierz go z listy. Po zmianie zgody odśwież stronę."
+
+#: includes/admin.php:34
+msgid "Automatic"
+msgstr "Automatycznie"
+
+#: includes/admin.php:43
+msgid "Browser diagnostics"
+msgstr "Diagnostyka w przeglądarce"
+
+#: includes/admin.php:44
+msgid "Log widget errors and conflicts in the browser console without email addresses or order numbers."
+msgstr "Wyświetlaj błędy i konflikty widżetów w konsoli przeglądarki bez adresów e-mail ani numerów zamówień."
+
+#: includes/admin.php:49
 msgid "Google Merchant ID"
 msgstr "Identyfikator sprzedawcy Google"
 
-#: includes/admin.php:32
+#: includes/admin.php:50
 msgid "Enter the numeric account ID from Merchant Center. Activate Google Customer Reviews for this account first."
 msgstr "Wpisz numer konta z Merchant Center. Najpierw włącz na tym koncie program Opinie konsumenckie Google."
 
-#: includes/admin.php:37
+#: includes/admin.php:55
 msgid "Language"
 msgstr "Język"
 
-#: includes/admin.php:38
+#: includes/admin.php:56
 msgid "Use a Google survey language code such as pl or en. Leave blank for automatic language selection."
 msgstr "Podaj kod języka ankiety Google, np. pl lub en. Pozostaw puste pole, aby Google automatycznie dobrał język."
 
-#: includes/admin.php:43
+#: includes/admin.php:61
 msgid "Estimated delivery time (days)"
 msgstr "Przewidywany czas dostawy (dni)"
 
-#: includes/admin.php:44
-msgid "Count calendar days from purchase through delivery, including preparation and weekends. Google uses this date to schedule the survey."
-msgstr "Podaj liczbę dni kalendarzowych od zakupu do dostarczenia przesyłki, uwzględniając przygotowanie zamówienia i weekendy. Google używa tej daty do zaplanowania ankiety."
+#: includes/admin.php:62
+msgid "Default time from purchase to delivery, including preparation. Use at least one day. Google uses the estimate to schedule the survey."
+msgstr "Domyślny czas od zakupu do doręczenia wraz z przygotowaniem zamówienia. Podaj co najmniej jeden dzień. Google używa tej daty do zaplanowania ankiety."
 
-#: includes/admin.php:50
+#: includes/admin.php:67
+msgid "Skip weekends"
+msgstr "Pomijaj weekendy"
+
+#: includes/admin.php:68
+msgid "Count Monday to Friday only. Orders placed on closed days start on the next open day."
+msgstr "Licz tylko dni od poniedziałku do piątku. Dla zamówień złożonych w dni wolne liczenie zaczyna się w następnym dniu pracy."
+
+#: includes/admin.php:73
+msgid "Order cutoff"
+msgstr "Godzina graniczna"
+
+#: includes/admin.php:74
+msgid "Orders at or after this time start on the next open day in the store time zone. Leave blank for no cutoff."
+msgstr "Od tej godziny czasu lokalnego sklepu liczenie zaczyna się w następnym dniu pracy. Pozostaw puste pole, aby wyłączyć tę regułę."
+
+#: includes/admin.php:79
+msgid "Holidays and closures"
+msgstr "Święta i dni wolne"
+
+#: includes/admin.php:80
+msgid "Enter one closed date per line, for example 2027-01-01. Update the list each year."
+msgstr "Wpisz każdą datę w osobnym wierszu, np. 2027-01-01. Co roku uzupełniaj listę."
+
+#: includes/admin.php:85
+msgid "Days by destination"
+msgstr "Czas dostawy według kraju"
+
+#: includes/admin.php:86
+msgid "Enter one country code and duration per line, for example PL=2. Matching rules replace the default."
+msgstr "Wpisz kod kraju i liczbę dni, np. PL=2. Każda reguła zajmuje osobny wiersz i zastępuje domyślny czas dostawy."
+
+#: includes/admin.php:91
+msgid "Days by shipping method"
+msgstr "Czas dostawy według metody wysyłki"
+
+#: includes/admin.php:92
+msgid "One rule per line, for example flat_rate=3 or flat_rate:12=2 for instance 12. The longer of the shipping and country estimates applies."
+msgstr "Wpisz jedną regułę na wiersz, np. flat_rate=3 lub flat_rate:12=2 dla instancji 12. Z terminów dla kraju i metody wysyłki obowiązuje dłuższy."
+
+#: includes/admin.php:97
+msgid "Minimum days by product"
+msgstr "Minimalny czas według produktu"
+
+#: includes/admin.php:98
+msgid "One product or variation ID per line, for example 123=5. Variation rules override parent rules. The longest minimum in the order applies."
+msgstr "Wpisz jeden identyfikator produktu lub wariantu na wiersz, np. 123=5. Wariant ma pierwszeństwo przed produktem nadrzędnym. Obowiązuje najdłuższy czas spośród produktów w zamówieniu."
+
+#: includes/admin.php:104
 msgid "Orders awaiting payment"
 msgstr "Zamówienia oczekujące na płatność"
 
-#: includes/admin.php:51
+#: includes/admin.php:105
 msgid "Also send details of pending and on-hold orders to Google to show the opt-in. Leave off to include only processing and completed orders."
 msgstr "Przekazuj Google również dane zamówień oczekujących na płatność i wstrzymanych, aby wyświetlić formularz zgody. Pozostaw opcję wyłączoną, aby uwzględniać tylko zamówienia w realizacji i zrealizowane."
 
-#: includes/admin.php:56
+#: includes/admin.php:110
 msgid "Popup Position"
 msgstr "Położenie okna"
 
-#: includes/admin.php:57
+#: includes/admin.php:111
 msgid "Choose where the survey prompt appears on the order confirmation page. Keep it clear of chat and cookie banners."
 msgstr "Wybierz położenie formularza zgody na stronie potwierdzenia zamówienia. Sprawdź, czy okno czatu i baner cookies go nie zasłaniają."
 
-#: includes/admin.php:59
+#: includes/admin.php:113
 msgid "Center"
 msgstr "Na środku"
 
-#: includes/admin.php:60 includes/admin.php:84
+#: includes/admin.php:114 includes/admin.php:138
 msgid "Bottom Left"
 msgstr "Lewy dolny róg"
 
-#: includes/admin.php:61 includes/admin.php:85
+#: includes/admin.php:115 includes/admin.php:139
 msgid "Bottom Right"
 msgstr "Prawy dolny róg"
 
-#: includes/admin.php:67
+#: includes/admin.php:121
 msgid "Enable Rating Badge"
 msgstr "Włącz odznakę z oceną"
 
-#: includes/admin.php:68
+#: includes/admin.php:122
 msgid "Load the Google store widget to display your rating. Choose a corner below to make it visible."
 msgstr "Włącz widżet Google z oceną sklepu. Aby go wyświetlić, wybierz poniżej róg ekranu."
 
-#: includes/admin.php:74
+#: includes/admin.php:128
 msgid "Only Show Badge in Shop"
 msgstr "Pokazuj odznakę tylko w sklepie"
 
-#: includes/admin.php:75
+#: includes/admin.php:129
 msgid "Limit the badge to the catalog, product pages and product archives. This excludes the cart and checkout."
 msgstr "Wyświetlaj odznakę tylko w katalogu, na stronach produktów i w archiwach produktów. Odznaka nie pojawi się w koszyku ani podczas składania zamówienia."
 
-#: includes/admin.php:80
+#: includes/admin.php:134
 msgid "Rating Badge Position"
 msgstr "Położenie odznaki z oceną"
 
-#: includes/admin.php:81
+#: includes/admin.php:135
 msgid "Select a bottom corner. None hides the badge even when it is enabled."
 msgstr "Wybierz jeden z dolnych rogów ekranu. Pozycja „Brak” ukrywa odznakę nawet po jej włączeniu."
 
-#: includes/admin.php:83
+#: includes/admin.php:137
 msgid "None"
 msgstr "Brak"
 
-#: includes/admin.php:110
+#: includes/admin.php:147
+msgid "Updates from GitHub"
+msgstr "Aktualizacje z GitHuba"
+
+#: includes/admin.php:148
+msgid "Allow WordPress to check GitHub for stable releases. Enable automatic installation separately on the Plugins screen."
+msgstr "Zezwól WordPressowi na sprawdzanie stabilnych wydań w serwisie GitHub. Automatyczną instalację włącz osobno na ekranie Wtyczki."
+
+#: includes/admin.php:179
 #, php-format
 msgid "Invalid value for “%s”. The previous value was kept."
 msgstr "Nieprawidłowa wartość pola „%s”. Zachowano poprzednią wartość."
 
-#: includes/admin.php:118
+#: includes/admin.php:187
 msgid "Google Customer Reviews Settings"
 msgstr "Ustawienia Google Customer Reviews"
 
-#: includes/admin.php:119
+#: includes/admin.php:188
 msgid "Survey Opt-in Popup Settings"
 msgstr "Ustawienia okna zgody na ankietę"
 
-#: includes/admin.php:120
+#: includes/admin.php:189
 msgid "Rating Badge Settings"
 msgstr "Ustawienia odznaki z oceną"
 
-#: includes/admin.php:167
+#: includes/admin.php:190
+msgid "Delivery calendar"
+msgstr "Kalendarz dostaw"
+
+#: includes/admin.php:241
 msgid "TP Google Customer Reviews for WooCommerce"
 msgstr "TP Google Customer Reviews dla WooCommerce"
 
@@ -180,54 +260,90 @@ msgstr "Widoczność odznaki ograniczono do stron sklepu."
 msgid "Badge scope includes the entire site."
 msgstr "Odznaka jest skonfigurowana dla całej witryny."
 
-#: includes/diagnostics.php:35
+#: includes/diagnostics.php:37
+msgid "WP Consent API is unavailable. Both widgets are blocked."
+msgstr "WP Consent API jest niedostępne. Oba widżety są zablokowane."
+
+#: includes/diagnostics.php:39
+msgid "WP Consent API has no server-side consent type. Check that the banner defines consent in the browser."
+msgstr "WP Consent API nie zwraca trybu zgody po stronie serwera. Sprawdź, czy baner ustawia zgodę w przeglądarce."
+
+#: includes/diagnostics.php:42
+msgid "Test acceptance and refusal in a customer session."
+msgstr "Sprawdź akceptację i odmowę zgody jako klient."
+
+#: includes/diagnostics.php:45
 msgid "A loading filter is registered. Test consent as a customer."
 msgstr "Zarejestrowano filtr ładowania. Sprawdź działanie zgód jako klient."
 
-#: includes/diagnostics.php:36
-msgid "No tp_gcr_should_load filter is registered. Check your consent setup before going live."
-msgstr "Nie zarejestrowano filtra tp_gcr_should_load. Przed uruchomieniem integracji sprawdź obsługę zgód."
+#: includes/diagnostics.php:46
+msgid "No consent integration detected. Automatic mode allows both widgets. Check the banner settings."
+msgstr "Nie wykryto integracji ze zgodami. Tryb automatyczny pozwala na oba widżety. Sprawdź ustawienia banera."
 
-#: includes/diagnostics.php:42
+#: includes/diagnostics.php:50
+msgid "Google for WooCommerce also has reviews enabled. Keep only one provider for each widget."
+msgstr "Google for WooCommerce również ma włączoną obsługę opinii. Dla każdego widżetu pozostaw tylko jedną integrację."
+
+#: includes/diagnostics.php:54
+msgid "Install the release ZIP in the tp-google-customer-reviews folder to use GitHub updates."
+msgstr "Aby korzystać z aktualizacji z GitHuba, zainstaluj paczkę wydania w folderze tp-google-customer-reviews."
+
+#: includes/diagnostics.php:56
+msgid "GitHub updates require WordPress 5.8 or later."
+msgstr "Aktualizacje z GitHuba wymagają WordPressa w wersji 5.8 lub nowszej."
+
+#: includes/diagnostics.php:58
+msgid "No verified release ZIP was available at the last GitHub check."
+msgstr "Podczas ostatniego sprawdzania GitHuba nie udało się potwierdzić dostępności paczki ZIP."
+
+#: includes/diagnostics.php:66
 msgid "OK"
 msgstr "OK"
 
-#: includes/diagnostics.php:43
+#: includes/diagnostics.php:67
 msgid "Check"
 msgstr "Sprawdź"
 
-#: includes/diagnostics.php:44
+#: includes/diagnostics.php:68
 msgid "Info"
 msgstr "Info"
 
-#: includes/diagnostics.php:52
+#: includes/diagnostics.php:76
 msgid "HPOS enabled"
 msgstr "HPOS włączony"
 
-#: includes/diagnostics.php:53
+#: includes/diagnostics.php:77
 msgid "Legacy order storage"
 msgstr "Tradycyjny zapis zamówień"
 
-#: includes/diagnostics.php:57
+#: includes/diagnostics.php:81
 msgid "Diagnostics"
 msgstr "Diagnostyka"
 
-#: includes/diagnostics.php:58
+#: includes/diagnostics.php:82
 msgid "Local checks use saved settings. Save changes to refresh the results."
 msgstr "Panel sprawdza lokalnie zapisane ustawienia. Zapisz zmiany, aby odświeżyć wyniki."
 
-#: includes/diagnostics.php:68
+#: includes/diagnostics.php:92
 msgid "Verify in Merchant Center"
 msgstr "Sprawdź w Merchant Center"
 
-#: includes/diagnostics.php:69
+#: includes/diagnostics.php:93
 msgid "These checks cannot confirm enrollment or delivery of surveys. Check your account and place a test order. Keep the Additional Information block on block-based confirmation pages."
 msgstr "Panel nie potwierdza uczestnictwa w programie ani wysyłki ankiet. Sprawdź konto i złóż zamówienie testowe. Na blokowej stronie potwierdzenia pozostaw blok dodatkowych informacji."
 
-#: includes/diagnostics.php:70
+#: includes/diagnostics.php:94
 msgid "Survey instructions"
 msgstr "Instrukcja formularza"
 
-#: includes/diagnostics.php:71
+#: includes/diagnostics.php:95
 msgid "Badge instructions"
 msgstr "Instrukcja odznaki"
+
+#: includes/updates.php:80
+msgid "Check for updates again to verify the GitHub release."
+msgstr "Sprawdź ponownie dostępność aktualizacji, aby zweryfikować wydanie z GitHuba."
+
+#: includes/updates.php:90
+msgid "The installation ZIP failed the SHA-256 check. The update was stopped."
+msgstr "Suma SHA-256 paczki instalacyjnej nie zgadza się z oczekiwaną wartością. Aktualizacja została wstrzymana."

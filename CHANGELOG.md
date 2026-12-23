@@ -4,6 +4,13 @@
 
 ## English
 
+### 1.7.0 (unreleased)
+
+- Added marketing consent checks for WP Consent API, CookieYes and Complianz, conflict warnings and optional browser diagnostics.
+- Recorded successful survey render calls on the WooCommerce order to prevent repeat prompts.
+- Added opt-in GitHub updates through WordPress, restricted to stable releases with a matching ZIP digest.
+- Added a delivery calendar with closed dates, weekend exclusions, cutoff times and destination, shipping and product rules.
+
 ### 1.6.0
 
 - Added local diagnostics and accessible help for all nine settings. Administrators can check configuration without sending an order to Google.
@@ -38,6 +45,13 @@ These entries follow the plugin version recorded in each linked revision. GitHub
 - **[1.2.2][v122]** — Added the checkout survey with configurable Merchant ID, language and delivery time. The plugin skips missing products when reading GTINs.
 
 ## Polski
+
+### 1.7.0 (w przygotowaniu)
+
+- Dodano obsługę zgód z WP Consent API, CookieYes i Complianz, ostrzeżenia o konfliktach oraz opcjonalną diagnostykę w przeglądarce.
+- Wtyczka zapisuje w zamówieniu WooCommerce informację o wywołaniu formularza bez błędu i pomija ponowną prośbę o zgodę.
+- Dodano opcjonalne aktualizacje przez WordPress ze stabilnych wydań GitHuba oraz kontrolę sumy pobranej paczki ZIP.
+- Kalendarz dostaw uwzględnia dni wolne, weekendy, godzinę graniczną oraz reguły dla krajów, metod wysyłki i produktów.
 
 ### 1.6.0
 

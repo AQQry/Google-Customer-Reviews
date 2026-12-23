@@ -2,7 +2,8 @@
 /*
  * Plugin Name: TP Google Customer Reviews for WooCommerce
  * Description: Integrates Google Customer Reviews with WooCommerce, collecting customer feedback after purchase with configurable Merchant ID, language, and delivery time.
- * Version: 1.6.0
+ * Version: 1.7.0
+ * Update URI: https://github.com/AQQry/Google-Customer-Reviews
  * WC tested up to: 11.4.1
  * Author: TopPosition.eu
  * Author URI: https://www.topposition.eu/
@@ -16,8 +17,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TP_GCR_VERSION', '1.6.0' );
+define( 'TP_GCR_VERSION', '1.7.0' );
 define( 'TP_GCR_FILE', __FILE__ );
+
+require_once __DIR__ . '/includes/consent.php';
+require_once __DIR__ . '/includes/updates.php';
+require_once __DIR__ . '/includes/delivery.php';
 
 if ( is_admin() ) {
     require_once __DIR__ . '/includes/admin.php';
@@ -40,15 +45,24 @@ function tp_gcr_get_options() {
     static $options = null;
     if ( null === $options ) {
         $options = [
-            'enabled'       => (bool) get_option( 'tp_gcr_enabled', 1 ),
-            'merchant_id'   => get_option( 'tp_gcr_merchant_id', '' ),
-            'language'      => get_option( 'tp_gcr_language', 'en' ),
-            'delivery_days' => max( 1, (int) get_option( 'tp_gcr_delivery_days', 3 ) ),
-            'unpaid'        => (bool) get_option( 'tp_gcr_include_unpaid', 0 ),
-            'badge_enabled' => (bool) get_option( 'tp_gcr_badge_enabled', 0 ),
-            'badge_shop'    => (bool) get_option( 'tp_gcr_badge_shop_only', 0 ),
+            'enabled'        => (bool) get_option( 'tp_gcr_enabled', 1 ),
+            'merchant_id'    => get_option( 'tp_gcr_merchant_id', '' ),
+            'consent_mode'   => get_option( 'tp_gcr_consent_mode', 'auto' ),
+            'github_updates' => (bool) get_option( 'tp_gcr_github_updates', 0 ),
+            'debug'          => (bool) get_option( 'tp_gcr_debug', 0 ),
+            'language'       => get_option( 'tp_gcr_language', 'en' ),
+            'delivery_days'  => max( 1, (int) get_option( 'tp_gcr_delivery_days', 3 ) ),
+            'business_days'  => (bool) get_option( 'tp_gcr_business_days', 0 ),
+            'cutoff'         => get_option( 'tp_gcr_cutoff', '' ),
+            'holidays'       => get_option( 'tp_gcr_holidays', '' ),
+            'country_days'   => get_option( 'tp_gcr_country_days', '' ),
+            'method_days'    => get_option( 'tp_gcr_method_days', '' ),
+            'product_days'   => get_option( 'tp_gcr_product_days', '' ),
+            'unpaid'         => (bool) get_option( 'tp_gcr_include_unpaid', 0 ),
+            'badge_enabled'  => (bool) get_option( 'tp_gcr_badge_enabled', 0 ),
+            'badge_shop'     => (bool) get_option( 'tp_gcr_badge_shop_only', 0 ),
             'badge_position' => get_option( 'tp_gcr_badge_position', 'none' ),
-            'opt_in_style'  => get_option( 'tp_gcr_opt_in_style', 'CENTER_DIALOG' ),
+            'opt_in_style'   => get_option( 'tp_gcr_opt_in_style', 'CENTER_DIALOG' ),
         ];
     }
     return $options;
@@ -109,13 +123,16 @@ function tp_gcr_get_products( $order ) {
 }
 
 function tp_gcr_get_survey( $order_id, $options ) {
-    $order    = wc_get_order( $order_id );
+    $order = $order_id instanceof WC_Order ? $order_id : wc_get_order( $order_id );
+    if ( ! $order instanceof WC_Order || $order->get_meta( '_tp_gcr_rendered' ) || $order->get_meta( '_gla_gcr_opt_in_prompted' ) ) {
+        return null;
+    }
     $statuses = [ 'completed', 'processing' ];
     if ( $options['unpaid'] ) {
         $statuses[] = 'pending';
         $statuses[] = 'on-hold';
     }
-    if ( ! $order || ! $order->has_status( $statuses ) || ! tp_gcr_valid_days( $options['delivery_days'] ) ) {
+    if ( ! $order->has_status( $statuses ) || ! tp_gcr_valid_days( $options['delivery_days'] ) ) {
         return null;
     }
 
@@ -127,15 +144,16 @@ function tp_gcr_get_survey( $order_id, $options ) {
         return null;
     }
 
-    // WC_Order can share its date object with other callbacks on this request.
-    $delivery = clone $created;
-    $delivery->modify( '+' . (int) $options['delivery_days'] . ' days' );
+    $delivery = tp_gcr_delivery_date( $created, tp_gcr_order_days( $order, $country, $options ), $options );
+    if ( ! $delivery ) {
+        return null;
+    }
 
     $survey = [
         'order_id'                => $number,
         'email'                   => $email,
         'delivery_country'        => $country,
-        'estimated_delivery_date' => $delivery->format( 'Y-m-d' ),
+        'estimated_delivery_date' => $delivery,
         'opt_in_style'            => $options['opt_in_style'],
     ];
     $products = tp_gcr_get_products( $order );
@@ -176,16 +194,21 @@ function tp_gcr_enqueue_widgets() {
     if ( ! $order_id && ! $badge ) {
         return;
     }
-    if ( ! apply_filters( 'tp_gcr_should_load', true ) ) {
+    $sources = tp_gcr_consent_sources( $options['consent_mode'] );
+    if ( ! tp_gcr_has_consent( $sources ) || ! apply_filters( 'tp_gcr_should_load', true ) ) {
         return;
     }
 
-    $survey = $order_id ? tp_gcr_get_survey( $order_id, $options ) : null;
+    $order  = $order_id ? wc_get_order( $order_id ) : null;
+    $survey = $order ? tp_gcr_get_survey( $order, $options ) : null;
     if ( ! $survey && ! $badge ) {
         return;
     }
 
     $config = [
+        'consent'    => $sources,
+        'debug'      => $options['debug'],
+        'receipt'    => $survey ? tp_gcr_render_receipt( $order ) : null,
         'merchantId' => (int) $options['merchant_id'],
         'lang'       => tp_gcr_valid_language( $options['language'] ) ? $options['language'] : '',
         'survey'     => $survey,
@@ -195,7 +218,8 @@ function tp_gcr_enqueue_widgets() {
     if ( false === $json ) {
         return;
     }
-    wp_enqueue_script( 'tp-gcr', plugin_dir_url( __FILE__ ) . 'assets/js/tp-gcr.js', [], TP_GCR_VERSION, true );
+    $deps = in_array( 'wp', $sources, true ) && wp_script_is( 'wp-consent-api', 'registered' ) ? [ 'wp-consent-api' ] : [];
+    wp_enqueue_script( 'tp-gcr', plugin_dir_url( __FILE__ ) . 'assets/js/tp-gcr.js', $deps, TP_GCR_VERSION, true );
     wp_add_inline_script( 'tp-gcr', 'window.tpGcrConfig = ' . $json . ';', 'before' );
 }
 add_action( 'wp_footer', 'tp_gcr_enqueue_widgets' );
