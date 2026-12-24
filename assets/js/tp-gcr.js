@@ -14,27 +14,49 @@
         }
     }
 
-    function cookie(name) {
-        var prefix = name + '=';
-        var value = document.cookie.split(';').map(function (item) {
-            return item.trim();
-        }).find(function (item) {
-            return item.indexOf(prefix) === 0;
+    function cookieYesAllowed(value) {
+        var seen = new Set();
+        var valid = value.split(',').every(function (entry) {
+            var name = entry.split(':', 1)[0];
+            if (!['action', 'advertisement', 'consent'].includes(name)) {
+                return true;
+            }
+            if (seen.has(name) || entry !== name + ':yes') {
+                return false;
+            }
+            seen.add(name);
+            return true;
         });
-        return value ? decodeURIComponent(value.slice(prefix.length)) : '';
+        return valid && seen.has('consent') && seen.has('advertisement');
     }
 
-    // Recheck in the browser in case the page was cached or consent changed during loading.
+    // A cached page may predate the visitor's choice. Check every matching cookie.
     function allowed() {
         try {
+            var complianz = false;
+            var cookieYes = false;
+            for (var entry of document.cookie.split(';')) {
+                var item = entry.trim();
+                if (item.startsWith('cmplz_marketing=')) {
+                    if (decodeURIComponent(item.slice('cmplz_marketing='.length)) !== 'allow') {
+                        return false;
+                    }
+                    complianz = true;
+                } else if (item.startsWith('cookieyes-consent=')) {
+                    if (!cookieYesAllowed(decodeURIComponent(item.slice('cookieyes-consent='.length)))) {
+                        return false;
+                    }
+                    cookieYes = true;
+                }
+            }
             return sources.every(function (source) {
                 if (source === 'wp') {
+                    if (window.waitfor_consent_hook && !window.wp_consent_type) {
+                        return false;
+                    }
                     return typeof window.wp_has_consent === 'function' && window.wp_has_consent('marketing') === true;
                 }
-                if (source === 'complianz') {
-                    return cookie('cmplz_marketing') === 'allow';
-                }
-                return source === 'cookieyes' && cookie('cookieyes-consent').split(',').includes('advertisement:yes');
+                return source === 'complianz' ? complianz : source === 'cookieyes' && cookieYes;
             });
         } catch (error) {
             diagnostic('consent_unavailable');
@@ -54,7 +76,9 @@
         window.fetch(config.receipt.url, {
             method: 'POST', credentials: 'same-origin', mode: 'same-origin', keepalive: true, body: body
         }).then(function (response) {
-            if (!response.ok) {
+            return response.ok ? response.json() : null;
+        }).then(function (result) {
+            if (!result || result.success !== true) {
                 diagnostic('receipt_failed');
             }
         }).catch(function () { diagnostic('receipt_failed'); });
@@ -143,7 +167,7 @@
         document.head.appendChild(platform);
     }
 
-    if (sources.includes('wp') && window.waitfor_consent_hook && typeof window.wp_consent_type === 'undefined') {
+    if (sources.includes('wp') && window.waitfor_consent_hook && !window.wp_consent_type) {
         document.addEventListener('wp_consent_type_defined', start, { once: true });
     } else {
         start();

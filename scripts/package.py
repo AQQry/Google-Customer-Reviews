@@ -9,11 +9,11 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SLUG = 'tp-google-customer-reviews'
 FILES = [
-    f'{SLUG}.php', 'README.md', 'CHANGELOG.md',
-    'includes/delivery.php', 'includes/updates.php', 'includes/consent.php', 'includes/admin.php', 'includes/diagnostics.php',
+    f'{SLUG}.php', 'README.md', 'readme.txt', 'CHANGELOG.md',
+    'uninstall.php', 'includes/settings.php', 'includes/delivery.php', 'includes/updates.php', 'includes/consent.php', 'includes/admin.php', 'includes/diagnostics.php',
     'assets/js/tp-gcr.js', 'assets/css/admin.css',
-    'languages/tp-gcr-en_US.po', 'languages/tp-gcr-en_US.mo',
-    'languages/tp-gcr-pl_PL.po', 'languages/tp-gcr-pl_PL.mo',
+    f'languages/{SLUG}-en_US.po', f'languages/{SLUG}-en_US.mo',
+    f'languages/{SLUG}-pl_PL.po', f'languages/{SLUG}-pl_PL.mo',
 ]
 
 

@@ -61,7 +61,7 @@ try {
     check_gcr( 5 === tp_gcr_order_days( $order, 'PL', $rules ), 'Variation minimum overrides parent' );
     $options = tp_gcr_get_options();
     check_gcr( null === tp_gcr_get_survey( $id, $options ), 'Unconfirmed payments excluded by default' );
-    $options['unpaid'] = true;
+    $options['include_unpaid'] = true;
     $survey = tp_gcr_get_survey( $id, $options );
     check_gcr( 'PL' === $survey['delivery_country'], 'Billing country fallback with optional on-hold orders' );
 
@@ -80,11 +80,15 @@ try {
     add_filter( 'woocommerce_order_get_shipping_country', $invalid_country );
     check_gcr( null === tp_gcr_get_survey( $id, $options ), 'Malformed delivery country rejected' );
     remove_filter( 'woocommerce_order_get_shipping_country', $invalid_country );
+    $order->update_meta_data( '_gla_gcr_opt_in_prompted', 'yes' );
+    check_gcr( null === tp_gcr_get_survey( $order, $options ), 'Google for WooCommerce marker prevents a second survey' );
+    $order->delete_meta_data( '_gla_gcr_opt_in_prompted' );
     $created = clone $order->get_date_created();
     check_gcr( $created->modify( '+3 days' )->format( 'Y-m-d' ) === $survey['estimated_delivery_date'], 'Delivery date' );
 
     do_action( 'wp_enqueue_scripts' );
     if ( in_array( '--classic', $argv, true ) ) {
+        $_GET['key'] = $order->get_order_key();
         ob_start();
         wc_get_template( 'checkout/thankyou.php', [ 'order' => $order ] );
         do_action( 'wp_footer' );
@@ -101,7 +105,24 @@ try {
     $block = '<!-- wp:woocommerce/order-confirmation-additional-information /-->';
     do_blocks( $block );
     check_gcr( ! tp_gcr_survey_order_id(), 'Invalid order key gives no survey' );
+    ob_start();
+    do_action( 'woocommerce_thankyou', $id );
+    ob_end_clean();
+    tp_gcr_enqueue_widgets();
+    check_gcr( ! wp_script_is( 'tp-gcr', 'enqueued' ), 'A third-party thank-you hook cannot expose data with an incorrect key' );
+    tp_gcr_survey_order_id( 0 );
     $_GET['key'] = $order->get_order_key();
+    wp_set_current_user( 1 );
+    check_gcr( null === tp_gcr_confirmation_order( $id ), 'Unrelated signed-in visitor does not receive guest data' );
+    wp_set_current_user( 0 );
+    $order->set_customer_id( 1 );
+    $order->save();
+    check_gcr( null === tp_gcr_confirmation_order( $id ), 'Logged-out visitor excluded from customer order' );
+    wp_set_current_user( 1 );
+    check_gcr( tp_gcr_confirmation_order( $id ) instanceof WC_Order, 'Customer with the matching key accepted' );
+    wp_set_current_user( 0 );
+    $order->set_customer_id( 0 );
+    $order->save();
     do_blocks( $block );
     check_gcr( $id === tp_gcr_survey_order_id(), 'Confirmation block passes the verified order' );
 
@@ -116,8 +137,13 @@ try {
     check_gcr( 1 === substr_count( $html, '/assets/js/tp-gcr.js' ), 'One script after block rendering' );
     check_gcr( false !== strpos( $html, '"delivery_country":"DE"' ), 'Survey configuration reaches the footer' );
     $receipt = tp_gcr_render_receipt( $order );
-    check_gcr( ! tp_gcr_mark_rendered( $id, 'invalid' ), 'Invalid receipt cannot suppress the survey' );
-    check_gcr( tp_gcr_mark_rendered( $id, $receipt['nonce'] ), 'Confirmed render stored on the order' );
+    $_POST = [ 'order' => (string) $id, 'nonce' => 'invalid' ];
+    check_gcr( ! tp_gcr_mark_rendered(), 'Invalid receipt cannot suppress the survey' );
+    $_POST['nonce'] = $receipt['nonce'];
+    $_POST['order'] = '-' . $id;
+    check_gcr( ! tp_gcr_mark_rendered(), 'Malformed order ID is rejected' );
+    $_POST['order'] = (string) $id;
+    check_gcr( tp_gcr_mark_rendered(), 'Confirmed render stored on the order' );
     check_gcr( null === tp_gcr_get_survey( $id, $options ), 'Reload cannot prompt again' );
 } finally {
     foreach ( [ $order, $variation, $parent ] as $fixture ) {

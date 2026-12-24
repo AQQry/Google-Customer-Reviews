@@ -27,3 +27,5 @@ $options['method_days'] = "flat_rate=7\nflat_rate:12=2";
 $options['country_days'] = 'DE=4';
 check_gcr( 2 === tp_gcr_order_days( $order, 'PL', $options ), 'Instance overrides method' );
 check_gcr( 4 === tp_gcr_order_days( $order, 'DE', $options ), 'Longer destination estimate wins' );
+check_gcr( false === tp_gcr_delivery_rules( 'holidays', "2027-01-0\x001" ), 'Malformed date rejected without an exception' );
+check_gcr( false === tp_gcr_delivery_rules( 'holidays', "2027-01-01\n2027-01-01" ), 'Duplicate closures rejected' );

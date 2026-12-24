@@ -4,6 +4,14 @@
 
 ## English
 
+### 1.7.1 (unreleased)
+
+- Verify the order key and customer before including survey data in HTML. Recognize external consent cookies and block conflicting CookieYes choices, including on cached pages.
+- Check AJAX receipts, cached GitHub metadata and installation URLs more strictly. Reject malformed or duplicate calendar dates.
+- Skip unused settings and batch option queries on WordPress 6.4 and later. Add optional settings cleanup on deletion while retaining order markers.
+- Align bundled translations with the plugin slug. Rename custom translation files from `tp-gcr-<locale>` to `tp-google-customer-reviews-<locale>`.
+- Test the installation ZIP against WordPress Coding Standards, active consent plugins and a local WordPress upgrade.
+
 ### 1.7.0 (unreleased)
 
 - Added marketing consent checks for WP Consent API, CookieYes and Complianz, conflict warnings and optional browser diagnostics.
@@ -45,6 +53,14 @@ These entries follow the plugin version recorded in each linked revision. GitHub
 - **[1.2.2][v122]** — Added the checkout survey with configurable Merchant ID, language and delivery time. The plugin skips missing products when reading GTINs.
 
 ## Polski
+
+### 1.7.1 (w przygotowaniu)
+
+- Przed dodaniem danych ankiety do strony wtyczka sprawdza klucz zamówienia i tożsamość kupującego. Rozpoznaje pliki cookie zewnętrznych banerów i blokuje sprzeczne decyzje CookieYes także na stronach z pamięci podręcznej.
+- Wzmocniono kontrolę potwierdzeń AJAX, zapamiętanych danych wydania z GitHuba oraz adresu instalatora. Kalendarz odrzuca błędne i powtórzone daty.
+- Ograniczono odczyty ustawień i połączono zapytania w WordPressie od wersji 6.4. Opcjonalne usuwanie ustawień przy odinstalowaniu zachowuje znaczniki przy zamówieniach.
+- Domena tłumaczeń odpowiada nazwie katalogu wtyczki. Jeśli korzystasz z własnych tłumaczeń, zmień nazwy ich plików z `tp-gcr-<język>` na `tp-google-customer-reviews-<język>`.
+- Dodano automatyczne testy standardów WordPressa, aktywnych wtyczek zgód i instalacji lokalnej aktualizacji.
 
 ### 1.7.0 (w przygotowaniu)
 

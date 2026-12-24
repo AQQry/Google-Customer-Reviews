@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(require.resolve('../assets/js/tp-gcr.js'), 'utf8');
 
-function run(config, { platformLoaded = false, badgeLoaded = false, cookie = '', marketing = true, fail = false, duplicate = false } = {}) {
+function run(config, { platformLoaded = false, badgeLoaded = false, cookie = '', afterLoadCookie, receiptSuccess = true, marketing = true, fail = false, duplicate = false } = {}) {
     const scripts = [];
     const surveys = [];
     const badges = [];
@@ -24,7 +24,7 @@ function run(config, { platformLoaded = false, badgeLoaded = false, cookie = '',
         console: { warn(code) { warnings.push(code); } },
         async fetch(url, args) {
             receipts.push({ url, body: Object.fromEntries(args.body) });
-            return { ok: true };
+            return { ok: true, json: async () => ({ success: receiptSuccess }) };
         },
         ___gcfg: { existing: true },
         tpGcrConfig: { merchantId: 123, lang: 'pl', ...config },
@@ -40,6 +40,7 @@ function run(config, { platformLoaded = false, badgeLoaded = false, cookie = '',
         head: { appendChild(script) { scripts.push(script); } }
     };
     vm.runInNewContext(source, { window, document, URLSearchParams });
+    if (afterLoadCookie !== undefined) document.cookie = afterLoadCookie;
     for (const script of scripts) {
         assert.equal(script.async, true);
         if (script.id === 'merchantWidgetScript') {
@@ -126,4 +127,37 @@ test('existing opt-in callback suppresses conflicting survey only', () => {
     assert.equal(result.surveys.length, 0);
     assert.equal(result.badges.length, 1);
     assert.deepEqual(result.warnings, ['[TP GCR] duplicate_survey']);
+});
+
+test('auto mode notices external consent cookies even when the cached source list is empty', () => {
+    const widgets = { survey: { order_id: '42' }, badge: 'LEFT_BOTTOM' };
+    for (const cookie of [
+        'cmplz_marketing=deny',
+        'cmplz_marketing=allow; cmplz_marketing=deny',
+        'cookieyes-consent=consent:no,advertisement:yes',
+        'cookieyes-consent=consent:yes,advertisement:yes,advertisement:no',
+        'cookieyes-consent=action:no,consent:yes,advertisement:yes',
+        'cookieyes-consent=advertisement:yes'
+    ]) {
+        assert.equal(run(widgets, { cookie }).scripts.length, 0);
+    }
+    assert.equal(run(widgets, { cookie: 'cookieyes-consent=action:yes,consent:yes,advertisement:yes' }).scripts.length, 2);
+});
+
+test('withdrawal during script loading prevents rendering and receipt', () => {
+    const result = run({
+        consent: ['complianz'], survey: { order_id: '42' }, badge: 'LEFT_BOTTOM',
+        receipt: { order: 42, nonce: 'example', url: '/wp-admin/admin-ajax.php' }
+    }, { cookie: 'cmplz_marketing=allow', afterLoadCookie: 'cmplz_marketing=deny' });
+    assert.equal(result.scripts.length, 2);
+    assert.equal(result.badges.length + result.surveys.length + result.receipts.length, 0);
+});
+
+test('a failed AJAX receipt is reported even on HTTP 200 without logging personal data', async () => {
+    const result = run({
+        survey: { order_id: '42', email: 'tester@example.test' }, debug: true,
+        receipt: { order: 42, nonce: 'example', url: '/wp-admin/admin-ajax.php' }
+    }, { receiptSuccess: false });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(result.warnings, ['[TP GCR] receipt_failed']);
 });

@@ -6,6 +6,7 @@ check_gcr( ! tp_gcr_has_consent( [ 'complianz' ] ), 'Complianz default deny' );
 $_COOKIE['cmplz_marketing'] = 'allow';
 check_gcr( tp_gcr_has_consent( [ 'complianz' ] ), 'Complianz marketing allowed' );
 $_COOKIE['cookieyes-consent'] = 'consent:yes,advertisement:no';
+check_gcr( ! tp_gcr_has_consent( tp_gcr_consent_sources( 'auto' ) ), 'External banner refusal also applies in automatic mode' );
 check_gcr( ! tp_gcr_has_consent( [ 'cookieyes' ] ), 'CookieYes advertising denied' );
 $_COOKIE['cookieyes-consent'] = 'consent:yes,advertisement:yes';
 check_gcr( tp_gcr_has_consent( [ 'cookieyes' ] ), 'CookieYes advertising allowed' );
@@ -37,3 +38,6 @@ define( 'CMPLZ_PLUGIN', 'complianz-gdpr/complianz-gpdr.php' );
 check_gcr( [ 'wp', 'complianz', 'cookieyes' ] === tp_gcr_consent_sources( 'auto' ), 'Detect both installed banner plugins' );
 $_COOKIE['cmplz_marketing'] = 'deny';
 check_gcr( ! tp_gcr_has_consent( tp_gcr_consent_sources( 'auto' ) ), 'One refusal overrides other consent sources' );
+foreach ( [ 'advertisement:yes', 'consent:no,advertisement:yes', 'consent:yes,advertisement:no,advertisement:yes', 'action:no,consent:yes,advertisement:yes' ] as $invalid ) {
+    check_gcr( ! tp_gcr_cookieyes_allowed( $invalid ), 'Refuse incomplete or contradictory CookieYes values' );
+}

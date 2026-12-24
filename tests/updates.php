@@ -47,3 +47,21 @@ check_gcr( __FILE__ === tp_gcr_verify_download( __FILE__, $url, null, $extra ), 
 check_gcr( is_wp_error( tp_gcr_verify_download( __DIR__ . '/bootstrap.php', $url, null, $extra ) ), 'Mismatched digest blocks installation' );
 check_gcr( is_wp_error( tp_gcr_verify_download( __FILE__, 'https://example.test/file.zip', null, $extra ) ), 'Unexpected source blocked before download' );
 tp_gcr_refresh_updates();
+check_gcr( false === tp_gcr_verify_download( false, $url, null, [ 'plugin' => 'other/plugin.php' ] ), 'Unrelated plugin downloads ignored' );
+check_gcr( false === tp_gcr_verify_download( false, $url, null, [ 'action' => 'install' ] + $extra ), 'Manual upload left to WordPress' );
+$plugin['Version'] = TP_GCR_VERSION;
+foreach ( [ [], [ 'version' => [] ], [ 'package' => 'https://example.test/other.zip' ] + $result, [ 'tp_gcr_sha256' => [] ] + $result ] as $invalid ) {
+    set_site_transient( 'tp_gcr_latest_release', $invalid );
+    $offer = tp_gcr_check_updates( false, $plugin, TP_GCR_BASENAME );
+    check_gcr( ! isset( $offer['package'] ), 'Invalid cached metadata cannot offer a download' );
+}
+foreach ( [ 'new_version' => [], 'tp_gcr_sha256' => [], 'package' => 'https://example.test/other.zip' ] as $key => $value ) {
+    $changed = (object) ( [ $key => $value ] + $result );
+    set_site_transient( 'update_plugins', (object) [ 'response' => [ TP_GCR_BASENAME => $changed ] ] );
+    check_gcr( is_wp_error( tp_gcr_verify_download( __FILE__, $url, null, $extra ) ), 'Invalid WordPress cache rejected for ' . $key );
+}
+tp_gcr_refresh_updates();
+add_filter( 'pre_http_request', function () { return new WP_Error( 'offline' ); }, 20 );
+$offline = tp_gcr_check_updates( false, $plugin, TP_GCR_BASENAME );
+check_gcr( ! isset( $offline['package'] ) && 'unavailable' === get_site_transient( 'tp_gcr_latest_release' ), 'Cached error during GitHub outage' );
+tp_gcr_refresh_updates();

@@ -4,7 +4,7 @@ require __DIR__ . '/bootstrap.php';
 require_once ABSPATH . 'wp-admin/includes/admin.php';
 
 add_filter( 'locale', function () { return 'pl_PL'; } );
-unload_textdomain( 'tp-gcr', true );
+unload_textdomain( 'tp-google-customer-reviews', true );
 tp_gcr_load_textdomain();
 add_filter( 'pre_option_tp_gcr_merchant_id', function () { return '123456'; } );
 add_filter( 'pre_option_tp_gcr_badge_enabled', '__return_true' );
@@ -23,6 +23,8 @@ $html = ob_get_clean();
 check_gcr( false !== strpos( $html, 'Diagnostyka' ), 'Polish diagnostics rendered' );
 check_gcr( false !== strpos( $html, '_wpnonce' ), 'WordPress settings nonce present' );
 check_gcr( false === strpos( $html, '<script' ), 'No Google scripts in the settings form' );
+check_gcr( ! tp_gcr_get_options()['delete_settings'], 'Cleanup is off by default' );
+check_gcr( ! array_diff_key( tp_gcr_fields(), tp_gcr_option_defaults() ), 'Every form field has a persistent default' );
 foreach ( tp_gcr_fields() as $name => $field ) {
     $id = 'tp_gcr_' . $name;
     check_gcr( false !== strpos( $html, 'for="' . $id . '"' )

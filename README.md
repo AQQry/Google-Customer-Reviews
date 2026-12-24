@@ -25,9 +25,14 @@ TP Google Customer Reviews integrates Google Customer Reviews with WooCommerce. 
 - **Opt-in style** – choose `CENTER_DIALOG`, `BOTTOM_LEFT_DIALOG`, or `BOTTOM_RIGHT_DIALOG`.
 
 ### Consent and repeat visits
-Automatic mode detects WP Consent API (marketing), CookieYes (advertisement) and Complianz (marketing). All detected sources must allow loading. For banners installed outside WordPress, explicitly select the provider. Without a detected provider, automatic mode keeps the previous behavior. The `tp_gcr_should_load` filter can always veto loading. Reload after changing consent. Do not share cached confirmation pages across customers.
+Automatic mode detects WP Consent API (marketing), CookieYes (advertisement) and Complianz (marketing). The plugin also checks recognized consent cookies on the server and in the browser. All detected sources must allow loading. CookieYes requires both consent and advertising approval. Automatic mode allows widgets when it finds no provider or recognized cookie. For external banners, explicitly select the provider to block widgets before the first choice. The `tp_gcr_should_load` filter can always veto loading. Reload after changing consent. Do not share cached confirmation pages across customers.
 
 The browser acknowledges a successful call to the Google survey renderer using an order-specific nonce. WooCommerce records a single flag so later visits skip the prompt. This does not confirm survey enrollment. A failed script load leaves the order eligible. Browser diagnostics are optional and write event codes only to the local console.
+
+Custom confirmation pages must preserve the WooCommerce order key in the URL and the original customer session. The plugin checks the key and customer ID, including guest status, before adding survey data to the page.
+
+### Removing the plugin
+Deactivation keeps your settings. To remove them on deletion, enable **Delete settings on uninstall** and save first. Each site in a network chooses independently. Deletion clears the update cache and retains orders and their survey markers.
 
 ### Delivery calendar
 The default estimate uses calendar days. Optionally skip weekends, enter closed dates such as `2027-01-01` and set a cutoff in the store time zone. At or after cutoff, counting starts on the next open day. For example, with a Friday 14:00 cutoff, weekends excluded and a one-day estimate, Friday at 14:00 gives Tuesday if Monday is open.
@@ -98,9 +103,14 @@ TP Google Customer Reviews integruje Google Customer Reviews z WooCommerce. Wyś
 - **Styl okna zgody** – wybierz `CENTER_DIALOG`, `BOTTOM_LEFT_DIALOG` lub `BOTTOM_RIGHT_DIALOG`.
 
 ### Zgody i ponowne wizyty
-Tryb automatyczny wykrywa WP Consent API (marketing), CookieYes (reklamy) i Complianz (marketing). Wszystkie wykryte źródła muszą zezwalać na ładowanie. Jeśli baner działa poza WordPressem, wybierz go jawnie. Bez wykrytego dostawcy tryb automatyczny zachowuje dotychczasowe działanie. Filtr `tp_gcr_should_load` zawsze może zablokować widżety. Po zmianie zgody odśwież stronę. Wyklucz potwierdzenia zamówień ze współdzielonej pamięci podręcznej.
+Tryb automatyczny wykrywa WP Consent API (marketing), CookieYes (reklamy) i Complianz (marketing). Wtyczka sprawdza też znane pliki cookie zgód na serwerze i w przeglądarce. Wszystkie wykryte źródła muszą zezwalać na ładowanie. CookieYes wymaga zgody ogólnej i reklamowej. Tryb automatyczny pozwala na ładowanie widżetów, jeśli nie wykryje dostawcy ani znanego pliku cookie. Gdy baner działa poza WordPressem, wybierz go jawnie, aby zablokować widżety przed pierwszą decyzją klienta. Filtr `tp_gcr_should_load` zawsze może zablokować widżety. Po zmianie zgody odśwież stronę. Wyklucz potwierdzenia zamówień ze współdzielonej pamięci podręcznej.
 
 Po wywołaniu formularza bez błędu przeglądarka wysyła do sklepu potwierdzenie z tokenem przypisanym do zamówienia. WooCommerce zapisuje znacznik, dzięki któremu przy następnej wizycie formularz nie pojawi się ponownie. Znacznik nie potwierdza zgody na ankietę. Jeśli skrypt się nie załaduje, można spróbować ponownie. Opcjonalna diagnostyka przeglądarki wypisuje tylko kody zdarzeń w lokalnej konsoli.
+
+Własny szablon potwierdzenia musi zachować klucz zamówienia WooCommerce w adresie URL oraz sesję kupującego. Przed dodaniem danych ankiety do strony wtyczka sprawdza klucz i identyfikator klienta. Przy zamówieniu gościnnym wymaga sesji gościa.
+
+### Usuwanie wtyczki
+Wyłączenie wtyczki zachowuje ustawienia. Aby usunąć je wraz z wtyczką, zaznacz **Usuń ustawienia podczas odinstalowania** i zapisz zmiany. W sieci witryn każda witryna decyduje osobno. Po usunięciu wtyczki znika pamięć podręczna informacji o wydaniu. Zamówienia i znaczniki wyświetlenia ankiety pozostają w sklepie.
 
 ### Kalendarz dostaw
 Domyślnie wtyczka liczy dni kalendarzowe. Możesz pominąć weekendy, podać daty dni wolnych, np. `2027-01-01`, i ustawić godzinę graniczną w strefie czasowej sklepu. Od tej godziny liczenie rozpoczyna się w następnym dniu pracy. Jeśli ustawisz godzinę 14:00, pomijanie weekendów i jeden dzień dostawy, zakup w piątek o 14:00 da termin we wtorek, o ile poniedziałek jest dniem pracy.
